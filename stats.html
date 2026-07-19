@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FH6 我的</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260718c">
+    <script>try{if(sessionStorage.getItem("fh6carlist.page-entry")==="1"){sessionStorage.removeItem("fh6carlist.page-entry");document.documentElement.classList.add("fh-page-entering")}}catch{}</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1>我的</h1>
+        </div>
+        <div class="header-actions">
+          <div class="file-actions">
+            <a class="button" href="index.html">查看车库</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="status-strip" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在计算仓库价值...</span>
+      </section>
+
+      <main class="statistics-page">
+        <section class="garage-value-band" aria-labelledby="garageValueLabel">
+          <div>
+            <p id="garageValueLabel">仓库总价值</p>
+            <strong class="garage-value-number" id="garageValue">0 CR</strong>
+          </div>
+          <p id="garageValueSummary">已收藏车辆价值合计</p>
+        </section>
+
+        <section class="stats-summary-grid" aria-label="仓库摘要">
+          <article class="stat-card">
+            <span class="stat-label">已收藏车辆</span>
+            <strong id="ownedCars">0</strong>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">收藏完成度</span>
+            <strong id="completionRate">0%</strong>
+          </article>
+        </section>
+
+        <div class="statistics-grid">
+          <section class="statistics-section" aria-labelledby="topCarsTitle">
+            <header class="statistics-section-heading">
+              <div>
+                <p>车辆排行</p>
+                <h2 id="topCarsTitle">最具价值的收藏</h2>
+              </div>
+            </header>
+            <ol class="value-ranking" id="topCarsList"></ol>
+          </section>
+
+          <section class="statistics-section statistics-wide" aria-labelledby="makeValueTitle">
+            <header class="statistics-section-heading">
+              <div>
+                <p>车厂排行</p>
+                <h2 id="makeValueTitle">已收藏车厂价值</h2>
+              </div>
+            </header>
+            <div class="make-value-list" id="makeValueList"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+
+    <script src="collection-sync.js"></script>
+    <script src="site.js?v=20260718c"></script>
+    <script src="stats.js?v=20260718c"></script>
+  </body>
+</html>

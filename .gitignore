@@ -1,0 +1,17 @@
+dist/
+dist-public/
+node_modules/
+*.tar.gz
+.DS_Store
+.env
+.env.*
+!.env.example
+*.log
+launcher-settings.json
+FH6收藏启动器.exe
+FH6CollectionLauncher.exe
+FH6CollectionLauncher-v2.exe
+FH6CollectionLauncher-v3.exe
+portable-collection.json
+项目书.md
+开发计划.md

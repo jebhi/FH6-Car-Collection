@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">车辆照片占位图</title>
+  <desc id="desc">没有本地车辆照片时显示的占位图。</desc>
+  <rect width="1200" height="675" fill="#e5e9e4"/>
+  <rect x="0" y="488" width="1200" height="187" fill="#d9ded8"/>
+  <path d="M216 420h54l72-94c18-24 46-38 76-38h362c32 0 62 15 81 41l68 91h52c30 0 54 24 54 54v49H162v-49c0-30 24-54 54-54Z" fill="#f8faf7" stroke="#9aa69f" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M389 326h168v94H318l51-67c5-7 12-15 20-27Zm210 0h171c13 0 25 6 33 17l58 77H599v-94Z" fill="#c9d6cf" stroke="#9aa69f" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="319" cy="525" r="59" fill="#2f3835"/>
+  <circle cx="319" cy="525" r="24" fill="#aeb8b1"/>
+  <circle cx="882" cy="525" r="59" fill="#2f3835"/>
+  <circle cx="882" cy="525" r="24" fill="#aeb8b1"/>
+  <path d="M154 523h892" stroke="#b5bdb7" stroke-width="10" stroke-linecap="round"/>
+  <text x="600" y="162" text-anchor="middle" fill="#66716d" font-family="Segoe UI, Arial, sans-serif" font-size="42" font-weight="700">FH6 CAR PHOTO</text>
+  <text x="600" y="216" text-anchor="middle" fill="#66716d" font-family="Segoe UI, Arial, sans-serif" font-size="26">images/cars/{carId}.jpg</text>
+</svg>

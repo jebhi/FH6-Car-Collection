@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FH6 游戏</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260718c">
+    <script>try{if(sessionStorage.getItem("fh6carlist.page-entry")==="1"){sessionStorage.removeItem("fh6carlist.page-entry");document.documentElement.classList.add("fh-page-entering")}}catch{}</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1>游戏</h1>
+        </div>
+      </header>
+
+      <main class="game-hub" aria-label="游戏列表">
+        <a class="game-entry game-entry-guess" href="guess.html">
+          <span class="game-entry-icon" aria-hidden="true">?</span>
+          <div>
+            <small>看图四选一</small>
+            <h2>猜车游戏</h2>
+            <p>从相近车型里判断图片中的车辆。</p>
+          </div>
+          <strong aria-hidden="true">›</strong>
+        </a>
+        <a class="game-entry game-entry-make" href="make-game.html">
+          <span class="game-entry-icon" aria-hidden="true">A</span>
+          <div>
+            <small>车厂知识</small>
+            <h2>品牌挑战</h2>
+            <p>听车厂读音，判断它来自哪个国家。</p>
+          </div>
+          <strong aria-hidden="true">›</strong>
+        </a>
+      </main>
+    </div>
+
+    <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+    <script src="site.js?v=20260718c"></script>
+  </body>
+</html>

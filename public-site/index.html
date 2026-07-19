@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Forza Horizon 6 车辆图鉴与车辆资料查询。">
+    <title>FH6 车辆图鉴</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260719b">
+    <link rel="stylesheet" href="public.css?v=20260719b">
+  </head>
+  <body class="public-site">
+    <div class="app-shell">
+      <header class="site-header public-header">
+        <div class="brand-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1>车辆图鉴</h1>
+        </div>
+        <nav class="public-nav" aria-label="公开页面">
+          <a class="public-nav-link is-active" href="index.html" aria-current="page">车辆图鉴</a>
+          <a class="public-nav-link" href="guess.html">猜车</a>
+        </nav>
+      </header>
+
+      <section class="status-strip" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在加载车辆图鉴...</span>
+      </section>
+
+      <section class="public-catalog-summary" aria-label="图鉴统计">
+        <div>
+          <span>车辆目录</span>
+          <strong id="catalogTotal">0</strong>
+        </div>
+        <p>按车名、车厂、车型和性能信息查找车辆</p>
+      </section>
+
+      <section class="public-toolbar" aria-label="车辆筛选">
+        <label class="public-search">
+          <span>搜索车辆</span>
+          <input id="searchInput" type="search" placeholder="车名、车厂、年份、国家" autocomplete="off">
+        </label>
+        <button class="public-filter-trigger" type="button" data-filter-key="make">
+          <span>制造商</span><strong>全部车厂</strong>
+        </button>
+        <button class="public-filter-trigger" type="button" data-filter-key="carType">
+          <span>车辆类型</span><strong>全部类型</strong>
+        </button>
+        <button class="public-filter-trigger" type="button" data-filter-key="rarity">
+          <span>稀有度</span><strong>全部稀有度</strong>
+        </button>
+        <button class="public-filter-trigger" type="button" data-filter-key="country">
+          <span>国家</span><strong>全部国家</strong>
+        </button>
+        <button class="public-filter-trigger" type="button" data-filter-key="group">
+          <span>性能等级</span><strong>全部等级</strong>
+        </button>
+        <button class="public-filter-trigger" type="button" data-filter-key="sort">
+          <span>排序</span><strong>随机排序</strong>
+        </button>
+        <button class="button public-reset" id="resetFiltersBtn" type="button">重置筛选</button>
+      </section>
+
+      <section class="list-header">
+        <h2>车辆列表</h2>
+        <span id="visibleCount">0 辆</span>
+      </section>
+
+      <main class="vehicle-grid public-vehicle-grid" id="vehicleGrid" aria-live="polite">
+        <p class="empty-state">正在加载...</p>
+      </main>
+    </div>
+
+    <dialog class="public-filter-dialog" id="filterDialog" aria-labelledby="filterDialogTitle">
+      <div class="public-filter-panel">
+        <header>
+          <div>
+            <span>筛选车辆</span>
+            <h2 id="filterDialogTitle">选择选项</h2>
+          </div>
+          <button id="closeFilterBtn" type="button" aria-label="关闭筛选">×</button>
+        </header>
+        <div class="public-filter-list" id="filterList"></div>
+      </div>
+    </dialog>
+
+    <div class="public-copy-toast" id="copyToast" role="status" aria-live="polite">车名已复制</div>
+    <script src="catalog.js?v=20260719b"></script>
+  </body>
+</html>

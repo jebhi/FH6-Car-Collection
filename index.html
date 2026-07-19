@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FH6 汽车收藏</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260718c">
+    <script>try{if(sessionStorage.getItem("fh6carlist.page-entry")==="1"){sessionStorage.removeItem("fh6carlist.page-entry");document.documentElement.classList.add("fh-page-entering")}}catch{}</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1>汽车收藏</h1>
+        </div>
+        <div class="header-actions">
+          <div class="file-actions" aria-label="收藏文件操作">
+            <button class="button primary" id="downloadCollectionBtn" type="button">下载备份</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="status-strip" aria-live="polite">
+        <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+        <span id="statusText">正在加载车辆数据...</span>
+      </section>
+
+      <section class="collection-progress" aria-label="收藏进度">
+        <div class="progress-heading">
+          <span>收藏进度</span>
+          <strong id="progressSummary">0 / 0</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </section>
+
+      <section class="toolbar" aria-label="筛选排序">
+        <div class="field search-field">
+          <span>搜索</span>
+          <input id="searchInput" type="search" placeholder="车名、车厂、年份、国家">
+          <label class="single-source-toggle">
+            <input id="singleSourceInput" type="checkbox">
+            <span class="single-source-check" aria-hidden="true"></span>
+            <span>仅显示单一来源</span>
+          </label>
+        </div>
+        <div class="field">
+          <span>收藏</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="owned">
+            <strong>全部</strong>
+            <small>收藏状态</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>车厂</span>
+          <button class="make-picker-button" id="makeFilterBtn" type="button" aria-haspopup="dialog" aria-controls="makeDialog">
+            <strong id="makeFilterText">全部车厂</strong>
+            <small id="makeFilterMeta">All Makes</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>稀有度</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="rarity">
+            <strong>全部稀有度</strong>
+            <small>稀有度</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>车型分类</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="carType">
+            <strong>全部车型分类</strong>
+            <small>车型分类</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>年代</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="era">
+            <strong>全部年代</strong>
+            <small>年代</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>性能等级</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="group">
+            <strong>全部性能等级</strong>
+            <small>性能等级</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>驱动方式</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="drivetrain">
+            <strong>全部驱动方式</strong>
+            <small>驱动方式</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>国家</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="country">
+            <strong>全部国家</strong>
+            <small>国家</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>获取途径</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="source">
+            <strong>全部获取途径</strong>
+            <small>获取途径</small>
+          </button>
+        </div>
+        <div class="field">
+          <span>排序</span>
+          <button class="filter-picker-button" type="button" data-filter-picker="sort">
+            <strong>随机排序</strong>
+            <small>排序</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="list-header">
+        <h2>车辆列表</h2>
+        <span id="visibleCount">0 辆</span>
+      </section>
+
+      <main class="vehicle-grid" id="vehicleGrid" aria-live="polite">
+        <p class="empty-state">正在加载...</p>
+      </main>
+    </div>
+
+    <dialog class="make-dialog" id="makeDialog" aria-labelledby="makeDialogTitle">
+      <div class="make-panel">
+        <header class="make-panel-header">
+          <div>
+            <h2 id="makeDialogTitle">制造商</h2>
+          </div>
+        </header>
+        <div class="make-list" id="makeList"></div>
+      </div>
+    </dialog>
+
+    <dialog class="make-dialog" id="filterDialog" aria-labelledby="filterDialogTitle">
+      <div class="make-panel">
+        <header class="make-panel-header">
+          <div>
+            <h2 id="filterDialogTitle">选择筛选</h2>
+            <p id="filterDialogHint">单选</p>
+          </div>
+        </header>
+        <div class="make-list" id="filterList"></div>
+      </div>
+    </dialog>
+
+    <dialog class="car-detail-dialog" id="carDetailDialog" aria-labelledby="carDetailDialogTitle">
+      <header class="car-detail-dialog-header">
+        <strong id="carDetailDialogTitle">车辆详情</strong>
+        <button class="button" id="carDetailCloseBtn" type="button">关闭</button>
+      </header>
+      <iframe id="carDetailFrame" title="车辆详情编辑" loading="eager"></iframe>
+    </dialog>
+
+    <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+    <div class="garage-value-toast" id="garageValueToast" role="status" aria-live="polite" aria-atomic="true">
+      <span>仓库价值</span>
+      <strong id="garageValueToastAmount">+0 CR</strong>
+    </div>
+
+    <script src="collection-sync.js"></script>
+    <script src="speech.js"></script>
+    <script src="site.js?v=20260718c"></script>
+    <script src="app.js?v=20260718c"></script>
+  </body>
+</html>

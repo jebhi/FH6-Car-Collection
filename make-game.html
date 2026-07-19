@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FH6 车厂知识</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260718c">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="site-header">
+        <div class="brand-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1>车厂知识</h1>
+        </div>
+        <div class="header-actions">
+          <div class="file-actions">
+            <button class="button" id="restartBtn" type="button">重新开始</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="status-strip" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在加载题库...</span>
+      </section>
+
+      <section class="stats-grid guess-stats" aria-label="游戏统计">
+        <article class="stat-card">
+          <span class="stat-label">题数</span>
+          <strong id="roundCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">答对</span>
+          <strong id="correctCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">连对</span>
+          <strong id="streakCount">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">正确率</span>
+          <strong id="accuracyRate">0%</strong>
+        </article>
+      </section>
+
+      <main class="guess-board">
+        <section class="make-question-card" aria-label="题目">
+          <span id="questionType">车厂国家</span>
+          <strong id="questionTitle">加载中</strong>
+          <small id="questionHint">准备题目...</small>
+          <button class="speak-button question-speak-button" id="replaySpeakBtn" type="button">重播读音</button>
+        </section>
+
+        <section class="guess-options" id="optionsGrid" aria-label="答案选项">
+          <button class="answer-button" type="button" disabled>加载中</button>
+          <button class="answer-button" type="button" disabled>加载中</button>
+          <button class="answer-button" type="button" disabled>加载中</button>
+          <button class="answer-button" type="button" disabled>加载中</button>
+        </section>
+
+        <section class="guess-actions">
+          <button class="button" id="startSpeakBtn" type="button">开始并读题</button>
+          <button class="button primary" id="nextBtn" type="button" disabled>下一题</button>
+        </section>
+      </main>
+    </div>
+
+    <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+
+    <script src="speech.js"></script>
+    <script src="site.js?v=20260718c"></script>
+    <script src="make-game.js?v=20260718c"></script>
+  </body>
+</html>

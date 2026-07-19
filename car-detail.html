@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>车辆详情</title>
+    <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=20260718c">
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="detail-topbar ui-toolbar">
+        <button class="ui-button" id="detailBackBtn" type="button">
+          <span aria-hidden="true">‹</span>
+          返回
+        </button>
+        <div class="detail-title-block">
+          <p class="eyebrow">Forza Horizon 6</p>
+          <h1 id="detailTitle">车辆详情</h1>
+        </div>
+        <button class="ui-button ui-button-primary" id="saveIntroBtn" type="button">保存详情</button>
+      </header>
+
+      <section class="status-strip detail-status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">正在加载车辆详情...</span>
+      </section>
+
+      <main class="detail-page">
+        <section class="detail-showcase ui-panel">
+          <div class="detail-image-card">
+            <img id="detailImage" src="images/placeholder-car.svg" alt="车辆图片">
+            <label class="detail-owned-toggle" id="detailOwnedToggle" aria-label="标记为已收藏">
+              <input id="detailOwnedInput" type="checkbox">
+              <span class="owned-check" aria-hidden="true">
+                <svg viewBox="0 0 18 18" focusable="false">
+                  <path d="M4.2 9.1 7.35 12.25 13.9 5.7"></path>
+                </svg>
+              </span>
+            </label>
+          </div>
+          <div class="detail-pill-row">
+            <span class="ui-badge ui-badge-muted" id="detailPricePill">-</span>
+          </div>
+        </section>
+
+        <section class="detail-info ui-panel">
+          <div class="detail-hero">
+            <div class="detail-heading">
+              <span class="ui-kicker" id="detailYear">-</span>
+              <h2 id="detailName">-</h2>
+            </div>
+          </div>
+
+          <div class="detail-highlights" id="detailHighlights"></div>
+
+          <section class="detail-performance-card ui-panel-soft" aria-labelledby="performanceChartTitle">
+            <div class="detail-section-heading">
+              <h3 id="performanceChartTitle">六维性能</h3>
+              <span>满分 10</span>
+            </div>
+            <div class="performance-radar-wrap">
+              <canvas id="performanceRadar" width="420" height="420" aria-label="车辆六维性能雷达图"></canvas>
+              <dl class="performance-values" id="performanceValues"></dl>
+            </div>
+          </section>
+
+          <dl class="detail-list" id="detailList"></dl>
+
+          <section class="detail-name-card ui-panel-soft">
+            <div class="detail-section-heading">
+              <h3>车辆名称</h3>
+              <span>可编辑</span>
+            </div>
+            <label class="detail-text-field">
+              <span class="sr-only">车辆名称</span>
+              <input id="carNameInput" type="text" maxlength="100" placeholder="输入车辆名称">
+            </label>
+          </section>
+
+          <section class="detail-intro-card ui-panel-soft">
+            <div class="detail-section-heading">
+              <h3>车辆介绍</h3>
+              <span id="introCount">0 字</span>
+            </div>
+            <label class="detail-intro-field">
+              <span class="sr-only">车辆介绍</span>
+              <textarea id="introInput" rows="8" placeholder="在这里写这辆车的介绍、调校心得或收藏备注"></textarea>
+            </label>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
+
+    <script src="collection-sync.js"></script>
+    <script src="site.js?v=20260718c"></script>
+    <script src="car-detail.js?v=20260718c"></script>
+  </body>
+</html>
