@@ -46,8 +46,11 @@ namespace FH6CollectionSingleFile
                 ProcessStartInfo startInfo = new ProcessStartInfo();
                 startInfo.FileName = launcherPath;
                 startInfo.WorkingDirectory = siteRoot;
-                startInfo.UseShellExecute = true;
+                startInfo.UseShellExecute = false;
                 startInfo.Arguments = JoinArguments(args);
+                startInfo.EnvironmentVariables["FH6_COLLECTION_PATH"] = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "portable-collection.json");
 
                 Process launcher = Process.Start(startInfo);
                 if (launcher == null) throw new InvalidOperationException("无法启动内置 FH6 启动器。");

@@ -216,7 +216,12 @@ namespace FH6CollectionLauncher
         public StaticSiteServer(string rootDirectory, bool allowLan, int serverPort, bool ephemeralCollection = false)
         {
             root = Path.GetFullPath(rootDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            collectionPath = ephemeralCollection ? null : Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "portable-collection.json");
+            string configuredCollectionPath = Environment.GetEnvironmentVariable("FH6_COLLECTION_PATH");
+            collectionPath = ephemeralCollection
+                ? null
+                : (string.IsNullOrWhiteSpace(configuredCollectionPath)
+                    ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "portable-collection.json")
+                    : Path.GetFullPath(configuredCollectionPath));
             address = allowLan ? IPAddress.Any : IPAddress.Loopback;
             port = serverPort;
             serializer.MaxJsonLength = MaxCollectionBytes;
