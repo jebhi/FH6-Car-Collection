@@ -65,6 +65,8 @@ const state = {
   cars: [],
   imageMap: new Map(),
   randomOrder: new Map(),
+  imageLoadVersion: 0,
+  activeImage: null,
   activeFilter: "",
   filters: { search: "", make: "all", carType: "all", rarity: "all", country: "all", group: "all", sort: "random" }
 };
@@ -158,6 +160,7 @@ function refreshRandomOrder() {
 }
 
 function render() {
+  cancelSequentialImageLoading();
   const cars = getVisibleCars();
   els.visibleCount.textContent = `${new Intl.NumberFormat("zh-CN").format(cars.length)} 辆`;
   if (!cars.length) {
@@ -165,6 +168,59 @@ function render() {
     return;
   }
   els.vehicleGrid.innerHTML = cars.map(renderCar).join("");
+  void loadImagesSequentially(state.imageLoadVersion);
+}
+
+function cancelSequentialImageLoading() {
+  state.imageLoadVersion += 1;
+  if (state.activeImage) {
+    state.activeImage.src = PLACEHOLDER_IMAGE;
+    state.activeImage = null;
+  }
+}
+
+async function loadImagesSequentially(version) {
+  const images = [...els.vehicleGrid.querySelectorAll("img[data-image-src]")];
+  for (const image of images) {
+    if (version !== state.imageLoadVersion) return;
+    state.activeImage = image;
+    await loadSingleImage(image);
+    if (state.activeImage === image) state.activeImage = null;
+  }
+}
+
+function loadSingleImage(image) {
+  return new Promise(resolve => {
+    const source = image.dataset.imageSrc;
+    if (!source) {
+      resolve();
+      return;
+    }
+
+    let settled = false;
+    const finish = loaded => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      image.removeEventListener("load", handleLoad);
+      image.removeEventListener("error", handleError);
+      image.fetchPriority = "low";
+      if (!loaded) {
+        image.src = PLACEHOLDER_IMAGE;
+        image.classList.add("image-missing");
+      }
+      resolve();
+    };
+    const handleLoad = () => finish(true);
+    const handleError = () => finish(false);
+    const timeout = window.setTimeout(() => finish(false), 15000);
+
+    image.addEventListener("load", handleLoad, { once: true });
+    image.addEventListener("error", handleError, { once: true });
+    image.loading = "eager";
+    image.fetchPriority = "high";
+    image.src = source;
+  });
 }
 
 function getVisibleCars() {
@@ -201,13 +257,14 @@ function nullableNumber(left, right) {
 
 function renderCar(car) {
   const image = state.imageMap.get(car.id) || state.imageMap.get(car.catalogId) || PLACEHOLDER_IMAGE;
+  const queuedImage = image === PLACEHOLDER_IMAGE ? "" : ` data-image-src="${escapeHtml(image)}"`;
   const model = removeMakePrefix(car.vehicle, car.make);
   const rarityClass = `rarity-${String(car.rarity || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const performanceClass = `performance-${String(car.group || "unknown").toLowerCase()}`;
   const source = translateSource([car.collection, car.addOns].filter(Boolean).join(", ") || car.origin);
   return `
     <article class="vehicle-card public-vehicle-card">
-      <div class="image-frame"><img src="${escapeHtml(image)}" loading="lazy" decoding="async" alt="${escapeHtml(car.fullName)}"></div>
+      <div class="image-frame"><img src="${PLACEHOLDER_IMAGE}"${queuedImage} decoding="async" alt="${escapeHtml(car.fullName)}"></div>
       <div class="card-body">
         <div class="car-title">
           <h3><button class="public-car-name" type="button" data-copy-name="${escapeHtml(car.fullName)}" title="点击复制完整车名">${escapeHtml(model)}</button></h3>
