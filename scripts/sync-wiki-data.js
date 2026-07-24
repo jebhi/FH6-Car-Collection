@@ -50,7 +50,8 @@ const referenceWikiOverrides = {
   "2019-jimco-240-fastball-racing-class-6100-spec-trophy-truck": "2019-jimco-240-fastball-racing-spec-trophy-truck",
   "2006-formula-drift-43-dodge-viper-srt-10-acr": "2006-formula-drift-43-dodge-viper-srt10",
   "2017-volkswagen-34-andretti-rally-cross-beetle": "2017-volkswagen-34-volkswagen-andretti-rally-cross-beetle",
-  "2017-ford-14-rahal-letterman-lanigan-racing-fiesta": "2017-ford-14-rahal-letterman-lanigan-racing-grc-fiesta"
+  "2017-ford-14-rahal-letterman-lanigan-racing-fiesta": "2017-ford-14-rahal-letterman-lanigan-racing-grc-fiesta",
+  "2025-gr-gt-prototype": "2025-gr-gr-gt-prototype"
 };
 
 // Official launch-series rewards and manually verified acquisition details.

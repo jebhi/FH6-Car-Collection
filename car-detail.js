@@ -2,7 +2,7 @@ const CAR_DATABASE_FILE = "./data/cars.json";
 const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260719a";
+const ASSET_VERSION = "20260722b";
 
 const CAR_TYPE_TRANSLATIONS = {
   "Buggies": "越野沙滩车",
@@ -83,7 +83,9 @@ const state = {
   saveFeedbackTimer: null,
   embedded: false,
   cloudAvailable: false,
-  radarResizeObserver: null
+  radarResizeObserver: null,
+  seasonalSourceTrigger: null,
+  seasonalTooltipRaf: 0
 };
 
 const els = {};
@@ -145,12 +147,23 @@ function cacheElements() {
   els.introCount = document.getElementById("introCount");
   els.saveIntroBtn = document.getElementById("saveIntroBtn");
   els.detailBackBtn = document.getElementById("detailBackBtn");
+  els.seasonalSourceTooltip = document.createElement("div");
+  els.seasonalSourceTooltip.id = "seasonalSourceTooltip";
+  els.seasonalSourceTooltip.className = "seasonal-source-tooltip";
+  els.seasonalSourceTooltip.hidden = true;
+  els.seasonalSourceTooltip.setAttribute("role", "tooltip");
+  els.seasonalSourceTooltip.setAttribute("aria-hidden", "true");
+  document.body.append(els.seasonalSourceTooltip);
 }
 
 function bindEvents() {
   els.saveIntroBtn.addEventListener("click", saveIntro);
   els.detailOwnedInput.addEventListener("change", toggleDetailOwned);
   els.introInput.addEventListener("input", updateIntroCount);
+  els.detailList.addEventListener("pointerover", handleSeasonalSourcePointerOver);
+  els.detailList.addEventListener("pointerout", handleSeasonalSourcePointerOut);
+  els.detailList.addEventListener("focusin", handleSeasonalSourceFocusIn);
+  els.detailList.addEventListener("focusout", handleSeasonalSourceFocusOut);
   els.detailBackBtn.addEventListener("click", () => {
     if (state.embedded && window.parent !== window) {
       window.parent.postMessage({ type: "fh6:close-detail" }, window.location.origin);
@@ -179,6 +192,7 @@ function bindEvents() {
 }
 
 function renderDetail(imageUrl) {
+  hideSeasonalSourceTooltip();
   const car = state.car;
   const saved = state.collection.cars[car.id] || {};
   const customName = cleanCsvText(saved.customName);
@@ -205,10 +219,8 @@ function renderDetail(imageUrl) {
     ["驱动方式", translateDrivetrain(car.drivetrain)]
   ];
 
-  const performanceClass = `performance-${String(car.group || "unknown").toLowerCase()}`;
-  const rarityClass = `rarity-${String(car.rarity || "unknown").toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-  els.detailHighlights.innerHTML = highlights.map(([label, value], index) => `
-    <div class="detail-highlight ui-metric${index === 0 ? ` performance-metric ${escapeHtml(performanceClass)}` : ""}${index === 1 ? ` ${escapeHtml(rarityClass)}` : ""}">
+  els.detailHighlights.innerHTML = highlights.map(([label, value]) => `
+    <div class="detail-highlight ui-metric">
       <span>${escapeHtml(label)}</span>
       <strong>${escapeHtml(value)}</strong>
     </div>
@@ -219,17 +231,16 @@ function renderDetail(imageUrl) {
     { label: "国家", value: formatCountry(car.country) },
     { label: "车型分类", value: translateCarType(car.carType) },
     { label: getPriceLabel(car), value: formatVehiclePrice(car), valueInfo: !canBuyInAutoshow(car) },
-    { label: "获取途径", value: car.sourceText || "-", wide: true },
+    { label: "获取途径", html: renderDetailSource(car), wide: true },
     { label: "收藏状态", value: saved.owned ? "已收藏" : "未收藏" }
   ];
 
-  const seasonalHtml = renderSeasonalEvents(car.seasonalEvents);
   els.detailList.innerHTML = rows.map(row => `
     <div class="detail-item ui-field${row.wide ? " is-wide" : ""}">
       <dt>${row.valueInfo ? renderValueLabel() : escapeHtml(row.label)}</dt>
-      <dd>${escapeHtml(row.value)}</dd>
+      <dd>${row.html ?? escapeHtml(row.value)}</dd>
     </div>
-  `).join("") + seasonalHtml;
+  `).join("");
   renderPerformanceRadar(car);
 }
 
@@ -332,33 +343,105 @@ function drawRadarChart(canvas, metrics) {
   });
 }
 
-function renderSeasonalEvents(events) {
-  if (!Array.isArray(events) || !events.length) return "";
-  const items = events.map(event => {
-    const scopeNames = {
-      "Series 1": "系列 1 · 欢迎来到日本",
-      "Series 2": "系列 2 · 地平线年代",
-      "Series 3": "系列 3 · 意式激情",
-      "Playlist History": "播放列表历史"
-    };
-    const seasonNames = { Summer: "夏季", Autumn: "秋季", Winter: "冬季", Spring: "春季" };
-    const scope = scopeNames[event.series] || cleanCsvText(event.series).replace(/^Series\s+(\d+)$/i, "系列 $1");
-    const rawSeason = cleanCsvText(event.season);
-    const season = seasonNames[rawSeason] || rawSeason;
-    const title = [scope, season && season !== "—" ? season : ""].filter(Boolean).join(" · ");
-    const summary = [
-      cleanCsvText(event.rewardType),
-      Number.isFinite(Number(event.points)) && Number(event.points) > 0 ? `${Number(event.points)} 分` : "",
-      cleanCsvText(event.activity)
-    ].filter(Boolean).join(" · ");
-    return `<li><strong>${escapeHtml(title || "季节赛")}</strong><span>${escapeHtml(summary || "季节赛奖励")}</span></li>`;
-  }).join("");
-  return `
-    <div class="detail-item detail-seasonal-item ui-field is-wide">
-      <dt>季节赛信息</dt>
-      <dd><ul class="seasonal-event-list">${items}</ul></dd>
-    </div>
+function renderDetailSource(car) {
+  const standardSources = (car.sourceItems || [])
+    .filter(item => item.value !== "Seasonal")
+    .map(item => item.label)
+    .filter(Boolean);
+  const text = standardSources.length ? standardSources.map(escapeHtml).join("、") : "";
+  const seasonalSource = car.seasonalEvents?.length
+    ? `<span class="seasonal-source-inline">季节赛<span class="seasonal-source-info" tabindex="0" data-seasonal-source="${escapeHtml(car.id)}" aria-label="查看季节赛详情" aria-describedby="seasonalSourceTooltip">!</span></span>`
+    : "";
+  return [text, seasonalSource].filter(Boolean).join(text && seasonalSource ? "、" : "") || "-";
+}
+
+function formatSeasonalEventCompact(event) {
+  const seriesMatch = cleanCsvText(event?.series).match(/^Series\s+(\d+)$/i);
+  const series = seriesMatch ? `第 ${seriesMatch[1]} 系列赛` : "季节赛历史";
+  const seasonNames = { Summer: "夏季", Autumn: "秋季", Winter: "冬季", Spring: "春季", "—": "" };
+  const rawSeason = cleanCsvText(event?.season);
+  const season = seasonNames[rawSeason] ?? rawSeason;
+  const points = Number(event?.points);
+  return [series, season, Number.isFinite(points) && points > 0 ? `${points} 分奖励` : ""]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function getSeasonalSourceTrigger(event) {
+  const trigger = event.target.closest?.("[data-seasonal-source]");
+  return trigger && els.detailList.contains(trigger) ? trigger : null;
+}
+
+function handleSeasonalSourcePointerOver(event) {
+  if (event.pointerType && event.pointerType !== "mouse") return;
+  const trigger = getSeasonalSourceTrigger(event);
+  if (!trigger || event.relatedTarget && trigger.contains(event.relatedTarget) || !state.car) return;
+  showSeasonalSourceTooltip(state.car, trigger);
+}
+
+function handleSeasonalSourcePointerOut(event) {
+  if (event.pointerType && event.pointerType !== "mouse") return;
+  const trigger = getSeasonalSourceTrigger(event);
+  if (!trigger || event.relatedTarget && trigger.contains(event.relatedTarget)) return;
+  hideSeasonalSourceTooltip(trigger);
+}
+
+function handleSeasonalSourceFocusIn(event) {
+  const trigger = getSeasonalSourceTrigger(event);
+  if (trigger && state.car) showSeasonalSourceTooltip(state.car, trigger, true);
+}
+
+function handleSeasonalSourceFocusOut(event) {
+  const trigger = getSeasonalSourceTrigger(event);
+  if (trigger) hideSeasonalSourceTooltip(trigger);
+}
+
+function showSeasonalSourceTooltip(car, trigger, keyboard = false) {
+  els.seasonalSourceTooltip.innerHTML = `
+    <strong>${escapeHtml(`${displayYear(car.year)} ${getDefaultCarName(car)}`)}</strong>
+    <ul>${car.seasonalEvents.map(event => `<li>${escapeHtml(formatSeasonalEventCompact(event))}</li>`).join("")}</ul>
   `;
+  state.seasonalSourceTrigger = trigger;
+  els.seasonalSourceTooltip.hidden = false;
+  els.seasonalSourceTooltip.setAttribute("aria-hidden", "false");
+  els.seasonalSourceTooltip.classList.toggle("is-keyboard", keyboard);
+  positionSeasonalSourceTooltip(trigger);
+  window.cancelAnimationFrame(state.seasonalTooltipRaf);
+  state.seasonalTooltipRaf = window.requestAnimationFrame(() => {
+    state.seasonalTooltipRaf = 0;
+    els.seasonalSourceTooltip.classList.add("is-visible");
+  });
+}
+
+function positionSeasonalSourceTooltip(trigger) {
+  const gap = 8;
+  const viewportPadding = 10;
+  const triggerRect = trigger.getBoundingClientRect();
+  const tooltipRect = els.seasonalSourceTooltip.getBoundingClientRect();
+  let side = "right";
+  let left = triggerRect.right + gap;
+  if (left + tooltipRect.width > window.innerWidth - viewportPadding) {
+    side = "left";
+    left = triggerRect.left - tooltipRect.width - gap;
+  }
+  left = Math.max(viewportPadding, Math.min(left, window.innerWidth - tooltipRect.width - viewportPadding));
+  const top = Math.max(
+    viewportPadding,
+    Math.min(triggerRect.top - 4, window.innerHeight - tooltipRect.height - viewportPadding)
+  );
+  els.seasonalSourceTooltip.dataset.side = side;
+  els.seasonalSourceTooltip.style.left = `${Math.round(left)}px`;
+  els.seasonalSourceTooltip.style.top = `${Math.round(top)}px`;
+}
+
+function hideSeasonalSourceTooltip(trigger = null) {
+  if (trigger && state.seasonalSourceTrigger !== trigger) return;
+  window.cancelAnimationFrame(state.seasonalTooltipRaf);
+  state.seasonalTooltipRaf = 0;
+  els.seasonalSourceTooltip.classList.remove("is-visible", "is-keyboard");
+  els.seasonalSourceTooltip.setAttribute("aria-hidden", "true");
+  els.seasonalSourceTooltip.hidden = true;
+  state.seasonalSourceTrigger = null;
 }
 
 function updateIntroCount() {
@@ -791,25 +874,9 @@ function translateSeasonalDetail(detail) {
 
 function applySeasonalSourceDetails(sourceItems, events) {
   if (!events.length) return;
-  const label = events.map(formatSeasonalEventSummary).join("；");
   const item = sourceItems.find(source => source.value === "Seasonal");
-  if (item) item.label = label;
-  else sourceItems.push({ value: "Seasonal", label });
-}
-
-function formatSeasonalEventSummary(event) {
-  const seriesNames = {
-    "Series 1": "第 1 系列“欢迎来到日本”",
-    "Series 2": "第 2 系列“地平线年代”",
-    "Series 3": "第 3 系列“意式激情”",
-    "Playlist History": "季节赛历史"
-  };
-  const seasonNames = { Summer: "夏季", Autumn: "秋季", Winter: "冬季", Spring: "春季", "—": "" };
-  const parts = [seriesNames[event?.series] || event?.series, seasonNames[event?.season] ?? event?.season];
-  if (Number.isFinite(event?.points)) parts.push(`${event.points} 分奖励`);
-  else if (event?.rewardType) parts.push(event.rewardType);
-  if (event?.activity) parts.push(event.activity);
-  return `季节赛（${parts.filter(Boolean).join(" · ")}）`;
+  if (item) item.label = "季节赛";
+  else sourceItems.push({ value: "Seasonal", label: "季节赛" });
 }
 
 function translateRewardGame(game) {

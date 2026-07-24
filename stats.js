@@ -1,6 +1,6 @@
 const STATS_CAR_DATABASE_FILE = "./data/cars.json";
 const STATS_COLLECTION_FILE = "./collection.json";
-const STATS_ASSET_VERSION = "20260719a";
+const STATS_ASSET_VERSION = "20260722c";
 const STATS_LOCAL_COLLECTION_KEY = "fh6carlist.collection";
 
 const els = {};
@@ -57,7 +57,6 @@ function cacheStatsElements() {
   els.ownedCars = document.getElementById("ownedCars");
   els.completionRate = document.getElementById("completionRate");
   els.topCarsList = document.getElementById("topCarsList");
-  els.makeValueList = document.getElementById("makeValueList");
 }
 
 async function loadStatsCars() {
@@ -124,7 +123,6 @@ function renderStatistics(cars, collection) {
 
   els.garageValueSummary.textContent = `${owned.length} 辆已收藏车辆 · ${valued.length} 辆有价值数据`;
   renderTopCars(valued, collection);
-  renderMakeValues(valued);
 }
 
 function getStatsEligibleCars(cars) {
@@ -152,33 +150,6 @@ function renderTopCars(cars, collection) {
       </li>
     `;
   }).join("");
-}
-
-function renderMakeValues(cars) {
-  const makes = new Map();
-  cars.forEach(car => {
-    const current = makes.get(car.make) || { make: car.make, value: 0, count: 0 };
-    current.value += car.value;
-    current.count += 1;
-    makes.set(car.make, current);
-  });
-  const ranked = [...makes.values()].sort((left, right) => right.value - left.value).slice(0, 10);
-  const highest = ranked[0]?.value || 0;
-  if (!ranked.length) {
-    els.makeValueList.innerHTML = '<p class="statistics-empty">暂无已收藏车厂数据。</p>';
-    return;
-  }
-  els.makeValueList.innerHTML = ranked.map(item => `
-    <div class="make-value-row">
-      <div class="make-value-heading">
-        <strong>${escapeStatsHtml(formatStatsMake(item.make))}</strong>
-        <span>${item.count} 辆 · ${escapeStatsHtml(formatCredits(item.value))}</span>
-      </div>
-      <div class="stats-bar" aria-hidden="true">
-        <span class="stats-bar-fill" style="transform: scaleX(${highest ? item.value / highest : 0})"></span>
-      </div>
-    </div>
-  `).join("");
 }
 
 function animateStatsNumber(element, target, formatter, duration) {

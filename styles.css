@@ -5369,3 +5369,205 @@ body.is-embedded-tab {
     animation: none;
   }
 }
+
+/* Delayed mouse-only performance preview for collection cards. */
+.performance-hover-tooltip {
+  position: fixed;
+  z-index: 1200;
+  width: min(224px, calc(100vw - 20px));
+  padding: 12px;
+  border: 1px solid #050706;
+  border-radius: 6px;
+  color: #f7faf8;
+  background: rgba(9, 18, 16, 0.97);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px) scale(0.97);
+  transform-origin: top left;
+  transition:
+    opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.performance-hover-tooltip[hidden] {
+  display: none;
+}
+
+.performance-hover-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.performance-hover-tooltip > strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fh-lime);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.performance-hover-tooltip dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.performance-hover-tooltip dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.performance-hover-tooltip dt,
+.performance-hover-tooltip dd {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.performance-hover-tooltip dt {
+  color: #aebbb7;
+}
+
+.performance-hover-tooltip dd {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .performance-hover-tooltip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .performance-hover-tooltip {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}
+
+/* Seasonal source details use the same quiet info-dot pattern as vehicle value. */
+.seasonal-source-inline {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.seasonal-source-info {
+  display: grid;
+  width: 15px;
+  height: 15px;
+  margin-top: -3px;
+  place-items: center;
+  border-radius: 50%;
+  color: #ffffff;
+  background: #14735d;
+  font-size: 0.66rem;
+  font-weight: 950;
+  line-height: 1;
+  cursor: help;
+}
+
+.seasonal-source-info:focus-visible {
+  outline: 2px solid #0b1713;
+  outline-offset: 2px;
+}
+
+.seasonal-source-tooltip {
+  position: fixed;
+  z-index: 1400;
+  top: 0;
+  left: 0;
+  width: min(380px, calc(100vw - 28px));
+  padding: 14px;
+  border: 1px solid #050706;
+  border-radius: 6px;
+  color: #f7faf8;
+  background: rgba(9, 18, 16, 0.98);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-5px) scale(0.98);
+  transform-origin: top left;
+  transition:
+    opacity 140ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.seasonal-source-tooltip[data-side="left"] {
+  transform-origin: top right;
+}
+
+.seasonal-source-tooltip[hidden] {
+  display: none;
+}
+
+.seasonal-source-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.seasonal-source-tooltip.is-keyboard {
+  transform: none;
+  transition: none;
+}
+
+.seasonal-source-tooltip > strong {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--fh-lime, #b7ff00);
+  font-size: 0.84rem;
+  font-weight: 900;
+}
+
+.seasonal-source-tooltip ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seasonal-source-tooltip li {
+  padding: 8px 9px;
+  border-left: 3px solid var(--fh-lime, #78d000);
+  color: #f6faf8;
+  background: #1b2722;
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .seasonal-source-tooltip {
+    width: min(340px, calc(100vw - 20px));
+  }
+}
+
+/* Detail information below the six-dimension panel uses one quiet solid surface. */
+.detail-info .detail-highlights .ui-metric,
+.detail-info .detail-list .ui-field,
+.detail-info .detail-name-card,
+.detail-info .detail-intro-card {
+  color: #111412 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
+.detail-info .detail-highlights .ui-metric span,
+.detail-info .detail-highlights .ui-metric strong {
+  color: inherit !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-source-tooltip {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}

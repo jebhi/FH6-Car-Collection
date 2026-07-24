@@ -35,7 +35,16 @@ const drivetrainOverrides = {
   "2006-formula-drift-43-dodge-viper-srt-10-acr": "RWD",
   "2017-mercedes-amg-gt-r": "RWD",
   "2020-mercedes-amg-gt-black-series": "AWD",
-  "2013-wuling-sunshine-s-forza-edition": "RWD"
+  "2013-wuling-sunshine-s-forza-edition": "RWD",
+  "2017-abarth-124-spider": "RWD",
+  "2003-aston-martin-db7-gt": "RWD",
+  "1984-de-tomaso-pantera-gt5": "RWD",
+  "1972-honda-z-gt": "FWD",
+  "2024-lamborghini-temerario": "AWD",
+  "2022-lamborghini-huracan-evo-spyder": "AWD",
+  "1982-lancia-037-stradale": "RWD",
+  "1972-nissan-patrol": "AWD",
+  "2024-toyota-prius-prime-xse-premium": "FWD"
 };
 
 function decodeHtml(value) {
