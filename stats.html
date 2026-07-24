@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FH6 我的</title>
     <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=20260718c">
+    <link rel="stylesheet" href="styles.css?v=20260722b">
     <script>try{if(sessionStorage.getItem("fh6carlist.page-entry")==="1"){sessionStorage.removeItem("fh6carlist.page-entry");document.documentElement.classList.add("fh-page-entering")}}catch{}</script>
   </head>
   <body>
@@ -17,7 +17,7 @@
         </div>
         <div class="header-actions">
           <div class="file-actions">
-            <a class="button" href="index.html">查看车库</a>
+            <a class="button" href="index.html?owned=owned" target="_top">查看车库</a>
           </div>
         </div>
       </header>
@@ -58,15 +58,6 @@
             <ol class="value-ranking" id="topCarsList"></ol>
           </section>
 
-          <section class="statistics-section statistics-wide" aria-labelledby="makeValueTitle">
-            <header class="statistics-section-heading">
-              <div>
-                <p>车厂排行</p>
-                <h2 id="makeValueTitle">已收藏车厂价值</h2>
-              </div>
-            </header>
-            <div class="make-value-list" id="makeValueList"></div>
-          </section>
         </div>
       </main>
     </div>
@@ -75,6 +66,6 @@
 
     <script src="collection-sync.js"></script>
     <script src="site.js?v=20260718c"></script>
-    <script src="stats.js?v=20260718c"></script>
+    <script src="stats.js?v=20260722c"></script>
   </body>
 </html>

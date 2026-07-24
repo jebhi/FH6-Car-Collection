@@ -3,7 +3,7 @@ const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const IMAGE_EXTENSIONS = ["jpg", "webp", "png"];
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260719a";
+const ASSET_VERSION = "20260722c";
 const SORT_OPTIONS = [
   { value: "random", label: "随机排序" },
   { value: "vehicle-asc", label: "车名 A-Z" },
@@ -17,7 +17,7 @@ const SORT_OPTIONS = [
   { value: "owned-desc", label: "最近收藏" },
   { value: "owned-asc", label: "最早收藏" }
 ];
-const MULTI_FILTER_KEYS = new Set(["owned", "rarity", "carType", "era", "group", "drivetrain", "country", "source"]);
+const MULTI_FILTER_KEYS = new Set(["owned", "rarity", "carType", "era", "group", "country", "source"]);
 const OWNED_OPTIONS = [
   { value: "owned", label: "已收藏" },
   { value: "missing", label: "未收藏" }
@@ -92,6 +92,16 @@ const COUNTRY_TRANSLATIONS = {
   "UK": "英国",
   "USA": "美国"
 };
+const MAKE_SEARCH_ALIASES = {
+  mis: "Mitsubishi",
+  mitsu: "Mitsubishi",
+  lambo: "Lamborghini",
+  merc: "Mercedes-Benz",
+  chevy: "Chevrolet",
+  vw: "Volkswagen",
+  beemer: "BMW",
+  bimmer: "BMW"
+};
 
 const state = {
   cars: [],
@@ -103,6 +113,19 @@ const state = {
   valueToastTimer: null,
   randomOrder: new Map(),
   cloudAvailable: false,
+  hoverCard: null,
+  hoverTimer: 0,
+  hoverRaf: 0,
+  hoverPointer: null,
+  searchRenderRaf: 0,
+  carRenderToken: 0,
+  seasonalSourceTrigger: null,
+  seasonalTooltipRaf: 0,
+  filterDialogSnapshot: null,
+  filterDialogSelection: null,
+  filterDialogTouched: false,
+  makeDialogSnapshot: null,
+  makeDialogTouched: false,
   filters: {
     search: "",
     owned: [],
@@ -111,7 +134,7 @@ const state = {
     carType: [],
     era: [],
     group: [],
-    drivetrain: [],
+    drivetrain: "",
     country: [],
     source: [],
     singleSource: false,
@@ -126,6 +149,7 @@ document.addEventListener("DOMContentLoaded", init);
 async function init() {
   cacheElements();
   bindEvents();
+  applyUrlFilters();
   warmUpSpeech();
 
   try {
@@ -185,14 +209,27 @@ function cacheElements() {
   els.carDetailDialog = document.getElementById("carDetailDialog");
   els.carDetailFrame = document.getElementById("carDetailFrame");
   els.carDetailCloseBtn = document.getElementById("carDetailCloseBtn");
+  els.performanceTooltip = document.createElement("div");
+  els.performanceTooltip.className = "performance-hover-tooltip";
+  els.performanceTooltip.hidden = true;
+  els.performanceTooltip.setAttribute("role", "tooltip");
+  els.performanceTooltip.setAttribute("aria-hidden", "true");
+  document.body.append(els.performanceTooltip);
+  els.seasonalSourceTooltip = document.createElement("div");
+  els.seasonalSourceTooltip.id = "seasonalSourceTooltip";
+  els.seasonalSourceTooltip.className = "seasonal-source-tooltip";
+  els.seasonalSourceTooltip.hidden = true;
+  els.seasonalSourceTooltip.setAttribute("role", "tooltip");
+  els.seasonalSourceTooltip.setAttribute("aria-hidden", "true");
+  document.body.append(els.seasonalSourceTooltip);
 }
 
 function bindEvents() {
   els.downloadCollectionBtn.addEventListener("click", downloadCollection);
 
   els.searchInput.addEventListener("input", () => {
-    state.filters.search = els.searchInput.value.trim().toLowerCase();
-    render();
+    state.filters.search = normalizeSearch(els.searchInput.value);
+    scheduleSearchRender();
   });
   els.singleSourceInput.addEventListener("change", () => {
     state.filters.singleSource = els.singleSourceInput.checked;
@@ -218,6 +255,14 @@ function bindEvents() {
   });
   els.filterDialog.addEventListener("click", event => {
     if (event.target === els.filterDialog) closeFilterDialog();
+  });
+  els.filterDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeFilterDialog();
+  });
+  els.makeDialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeMakeDialog();
   });
   bindOptionRail(els.makeList);
   bindOptionRail(els.filterList);
@@ -269,7 +314,7 @@ function bindEvents() {
   });
 
   els.vehicleGrid.addEventListener("click", event => {
-    if (event.target.closest("button, input, label, a")) return;
+    if (event.target.closest("button, input, label, a, [data-seasonal-source]")) return;
     const card = event.target.closest("[data-car-id]");
     if (!card) return;
     openCarDetail(card.dataset.carId);
@@ -287,6 +332,172 @@ function bindEvents() {
       showPlaceholderImage(event.target);
     }
   }, true);
+  els.vehicleGrid.addEventListener("pointerover", handleCardPointerOver);
+  els.vehicleGrid.addEventListener("pointermove", handleCardPointerMove);
+  els.vehicleGrid.addEventListener("pointerout", handleCardPointerOut);
+  els.vehicleGrid.addEventListener("pointerover", handleSeasonalSourcePointerOver);
+  els.vehicleGrid.addEventListener("pointerout", handleSeasonalSourcePointerOut);
+  els.vehicleGrid.addEventListener("focusin", handleSeasonalSourceFocusIn);
+  els.vehicleGrid.addEventListener("focusout", handleSeasonalSourceFocusOut);
+  window.addEventListener("scroll", () => {
+    clearPerformanceHover();
+    hideSeasonalSourceTooltip();
+  }, { passive: true });
+}
+
+function applyUrlFilters() {
+  const params = new URLSearchParams(window.location.search);
+  const owned = params.get("owned") || params.get("filter");
+  if (owned === "owned") state.filters.owned = ["owned"];
+  if (els.searchInput && params.has("search")) {
+    const search = params.get("search") || "";
+    els.searchInput.value = search;
+    state.filters.search = normalizeSearch(search);
+  }
+}
+
+function normalizeSearch(value) {
+  return String(value ?? "")
+    .normalize("NFKC")
+    .toLocaleLowerCase("zh-CN")
+    .replace(/[-‐‑‒–—_/'’+.]+/gu, "")
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .replace(/\s+/gu, " ")
+    .trim();
+}
+
+function scheduleSearchRender() {
+  window.cancelAnimationFrame(state.searchRenderRaf);
+  state.searchRenderRaf = window.requestAnimationFrame(() => {
+    state.searchRenderRaf = 0;
+    renderSearchResults();
+  });
+}
+
+function matchesSearchValue(value, search) {
+  const text = normalizeSearch(value);
+  if (!text || !search) return false;
+  const compactQuery = search.replace(/\s+/gu, "");
+  const tokens = text.split(" ").filter(Boolean);
+  const shortAscii = /^[a-z0-9]{1,2}$/i.test(compactQuery);
+
+  if (shortAscii) {
+    if (compactQuery.length === 1) return tokens.some(token => token === compactQuery);
+    const joinedBoundary = tokens.some((token, index) => {
+      const nextToken = tokens[index + 1];
+      if (!nextToken || !(/[0-9]/.test(token) || token.length === 1 || nextToken.length === 1)) return false;
+      return `${token.slice(-1)}${nextToken.slice(0, 1)}` === compactQuery;
+    });
+    if (joinedBoundary) return true;
+    return tokens.some(token => (
+      token === compactQuery
+      || token.startsWith(compactQuery) && /^\d/.test(token.slice(compactQuery.length))
+    ));
+  }
+  if (text.includes(search)) return true;
+  if (tokens.some(token => token.includes(compactQuery))) return true;
+  if (search.includes(" ")) return text.replace(/\s+/gu, "").includes(compactQuery);
+  return compactQuery.length >= 4 && text.replace(/\s+/gu, "").includes(compactQuery);
+}
+
+function getHoverCard(event) {
+  if (event.pointerType && event.pointerType !== "mouse") return null;
+  const card = event.target.closest?.(".vehicle-card");
+  return card && els.vehicleGrid.contains(card) ? card : null;
+}
+
+function handleCardPointerOver(event) {
+  if (event.target.closest?.("[data-seasonal-source]")) return;
+  const card = getHoverCard(event);
+  if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) return;
+  clearPerformanceHover();
+  state.hoverCard = card;
+  state.hoverPointer = { x: event.clientX, y: event.clientY };
+  state.hoverTimer = window.setTimeout(() => {
+    const car = state.cars.find(item => item.id === card.dataset.carId);
+    if (!car || state.hoverCard !== card) return;
+    const point = state.hoverPointer || { x: event.clientX, y: event.clientY };
+    showPerformanceTooltip(car, point.x, point.y);
+  }, 1500);
+}
+
+function handleCardPointerMove(event) {
+  if (!state.hoverCard || event.pointerType && event.pointerType !== "mouse") return;
+  if (event.target.closest?.(".vehicle-card") !== state.hoverCard) return;
+  state.hoverPointer = { x: event.clientX, y: event.clientY };
+  if (els.performanceTooltip.hidden) return;
+  if (state.hoverRaf) return;
+  state.hoverRaf = window.requestAnimationFrame(() => {
+    state.hoverRaf = 0;
+    const point = state.hoverPointer;
+    if (point) positionPerformanceTooltip(point.x, point.y);
+  });
+}
+
+function handleCardPointerOut(event) {
+  const card = getHoverCard(event);
+  if (!card || (event.relatedTarget && card.contains(event.relatedTarget))) return;
+  clearPerformanceHover();
+}
+
+function clearPerformanceHover() {
+  window.clearTimeout(state.hoverTimer);
+  state.hoverTimer = 0;
+  state.hoverCard = null;
+  state.hoverPointer = null;
+  if (state.hoverRaf) {
+    window.cancelAnimationFrame(state.hoverRaf);
+    state.hoverRaf = 0;
+  }
+  hidePerformanceTooltip();
+}
+
+function showPerformanceTooltip(car, clientX, clientY) {
+  const metrics = [
+    ["速度", car.speed],
+    ["操控", car.handling],
+    ["加速", car.acceleration],
+    ["起步", car.launch],
+    ["刹车", car.braking],
+    ["越野", car.offroad]
+  ];
+  els.performanceTooltip.innerHTML = `
+    <strong>六维数据</strong>
+    <dl>${metrics.map(([label, value]) => `
+      <div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(formatPerformanceValue(value))}</dd></div>
+    `).join("")}</dl>
+  `;
+  els.performanceTooltip.hidden = false;
+  els.performanceTooltip.setAttribute("aria-hidden", "false");
+  els.performanceTooltip.classList.add("is-visible");
+  positionPerformanceTooltip(clientX, clientY);
+}
+
+function hidePerformanceTooltip() {
+  if (!els.performanceTooltip) return;
+  els.performanceTooltip.classList.remove("is-visible");
+  els.performanceTooltip.hidden = true;
+  els.performanceTooltip.setAttribute("aria-hidden", "true");
+}
+
+function positionPerformanceTooltip(clientX, clientY) {
+  if (!els.performanceTooltip || els.performanceTooltip.hidden) return;
+  const margin = 10;
+  const gap = 14;
+  const rect = els.performanceTooltip.getBoundingClientRect();
+  let left = clientX + gap;
+  let top = clientY + gap;
+  if (left + rect.width > window.innerWidth - margin) left = clientX - rect.width - gap;
+  if (top + rect.height > window.innerHeight - margin) top = clientY - rect.height - gap;
+  left = Math.max(margin, Math.min(left, window.innerWidth - rect.width - margin));
+  top = Math.max(margin, Math.min(top, window.innerHeight - rect.height - margin));
+  els.performanceTooltip.style.left = `${Math.round(left)}px`;
+  els.performanceTooltip.style.top = `${Math.round(top)}px`;
+}
+
+function formatPerformanceValue(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toFixed(1) : "—";
 }
 
 function applyRemoteCollection(remoteCollection) {
@@ -358,6 +569,7 @@ async function loadCars() {
       sourceText: sourceItems.length
         ? sourceItems.map(item => item.label).join("、")
         : translateSource(referenceSource || car.origin),
+      sourceSearchText: getSourceSearchText(sourceItems, seasonalEvents),
       index
     };
   });
@@ -572,25 +784,136 @@ function translateSeasonalDetail(detail) {
 
 function applySeasonalSourceDetails(sourceItems, events) {
   if (!events.length) return;
-  const label = events.map(formatSeasonalEventSummary).join("；");
   const item = sourceItems.find(source => source.value === "Seasonal");
-  if (item) item.label = label;
-  else sourceItems.push({ value: "Seasonal", label });
+  if (item) item.label = "季节赛";
+  else sourceItems.push({ value: "Seasonal", label: "季节赛" });
 }
 
-function formatSeasonalEventSummary(event) {
-  const seriesNames = {
-    "Series 1": "第 1 系列“欢迎来到日本”",
-    "Series 2": "第 2 系列“地平线年代”",
-    "Series 3": "第 3 系列“意式激情”",
-    "Playlist History": "季节赛历史"
-  };
+function getSourceSearchText(sourceItems, events) {
+  const values = sourceItems
+    .filter(item => item.value !== "Seasonal")
+    .flatMap(item => [item.value, item.label]);
+  if (events.length) values.push("季节赛", "Seasonal");
+  events.forEach(event => {
+    const match = cleanCsvText(event?.series).match(/^Series\s+(\d+)$/i);
+    if (match) values.push(`Series ${match[1]}`, `第 ${match[1]} 系列`, `第${match[1]}系列`);
+  });
+  return values.map(stripSourceSearchMetrics).filter(Boolean).join(" ");
+}
+
+function stripSourceSearchMetrics(value) {
+  return cleanCsvText(value)
+    .replace(/\b\d[\d,.]*\s*(?:points?|pts?|cr)\b/gi, " ")
+    .replace(/\d[\d,.]*\s*(?:点|分)(?=[）)\s]|$)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function formatSeasonalEventCompact(event) {
+  const seriesMatch = cleanCsvText(event?.series).match(/^Series\s+(\d+)$/i);
+  const series = seriesMatch ? `第 ${seriesMatch[1]} 系列赛` : "季节赛历史";
   const seasonNames = { Summer: "夏季", Autumn: "秋季", Winter: "冬季", Spring: "春季", "—": "" };
-  const parts = [seriesNames[event?.series] || event?.series, seasonNames[event?.season] ?? event?.season];
-  if (Number.isFinite(event?.points)) parts.push(`${event.points} 分奖励`);
-  else if (event?.rewardType) parts.push(event.rewardType);
-  if (event?.activity) parts.push(event.activity);
-  return `季节赛（${parts.filter(Boolean).join(" · ")}）`;
+  const rawSeason = cleanCsvText(event?.season);
+  const season = seasonNames[rawSeason] ?? rawSeason;
+  const points = Number(event?.points);
+  return [
+    series,
+    season,
+    Number.isFinite(points) && points > 0 ? `${points} 分奖励` : ""
+  ].filter(Boolean).join(" · ");
+}
+
+function renderCardSource(car) {
+  const standardSources = (car.sourceItems || [])
+    .filter(item => item.value !== "Seasonal")
+    .map(item => item.label)
+    .filter(Boolean);
+  const text = standardSources.length ? standardSources.map(escapeHtml).join("、") : "";
+  const seasonalSource = car.seasonalEvents?.length
+    ? `<span class="seasonal-source-inline">季节赛<span class="seasonal-source-info" tabindex="0" data-seasonal-source="${escapeHtml(car.id)}" aria-label="查看季节赛详情" aria-describedby="seasonalSourceTooltip">!</span></span>`
+    : "";
+  return [text, seasonalSource].filter(Boolean).join(text && seasonalSource ? "、" : "") || "-";
+}
+
+function getSeasonalSourceTrigger(event) {
+  const trigger = event.target.closest?.("[data-seasonal-source]");
+  return trigger && els.vehicleGrid.contains(trigger) ? trigger : null;
+}
+
+function handleSeasonalSourcePointerOver(event) {
+  if (event.pointerType && event.pointerType !== "mouse") return;
+  const trigger = getSeasonalSourceTrigger(event);
+  if (!trigger || event.relatedTarget && trigger.contains(event.relatedTarget)) return;
+  const car = state.cars.find(item => item.id === trigger.dataset.seasonalSource);
+  if (car) showSeasonalSourceTooltip(car, trigger);
+}
+
+function handleSeasonalSourcePointerOut(event) {
+  if (event.pointerType && event.pointerType !== "mouse") return;
+  const trigger = getSeasonalSourceTrigger(event);
+  if (!trigger || event.relatedTarget && trigger.contains(event.relatedTarget)) return;
+  hideSeasonalSourceTooltip(trigger);
+}
+
+function handleSeasonalSourceFocusIn(event) {
+  const trigger = getSeasonalSourceTrigger(event);
+  if (!trigger) return;
+  const car = state.cars.find(item => item.id === trigger.dataset.seasonalSource);
+  if (car) showSeasonalSourceTooltip(car, trigger, true);
+}
+
+function handleSeasonalSourceFocusOut(event) {
+  const trigger = getSeasonalSourceTrigger(event);
+  if (trigger) hideSeasonalSourceTooltip(trigger);
+}
+
+function showSeasonalSourceTooltip(car, trigger, keyboard = false) {
+  clearPerformanceHover();
+  els.seasonalSourceTooltip.innerHTML = `
+    <strong>${escapeHtml(`${displayYear(car.year)} ${getDisplayCarName(car)}`)}</strong>
+    <ul>${car.seasonalEvents.map(event => `<li>${escapeHtml(formatSeasonalEventCompact(event))}</li>`).join("")}</ul>
+  `;
+  state.seasonalSourceTrigger = trigger;
+  els.seasonalSourceTooltip.hidden = false;
+  els.seasonalSourceTooltip.setAttribute("aria-hidden", "false");
+  els.seasonalSourceTooltip.classList.toggle("is-keyboard", keyboard);
+  positionSeasonalSourceTooltip(trigger);
+  window.cancelAnimationFrame(state.seasonalTooltipRaf);
+  state.seasonalTooltipRaf = window.requestAnimationFrame(() => {
+    state.seasonalTooltipRaf = 0;
+    els.seasonalSourceTooltip.classList.add("is-visible");
+  });
+}
+
+function positionSeasonalSourceTooltip(trigger) {
+  const gap = 8;
+  const viewportPadding = 10;
+  const triggerRect = trigger.getBoundingClientRect();
+  const tooltipRect = els.seasonalSourceTooltip.getBoundingClientRect();
+  let side = "right";
+  let left = triggerRect.right + gap;
+  if (left + tooltipRect.width > window.innerWidth - viewportPadding) {
+    side = "left";
+    left = triggerRect.left - tooltipRect.width - gap;
+  }
+  left = Math.max(viewportPadding, Math.min(left, window.innerWidth - tooltipRect.width - viewportPadding));
+  const top = Math.max(
+    viewportPadding,
+    Math.min(triggerRect.top - 4, window.innerHeight - tooltipRect.height - viewportPadding)
+  );
+  els.seasonalSourceTooltip.dataset.side = side;
+  els.seasonalSourceTooltip.style.left = `${Math.round(left)}px`;
+  els.seasonalSourceTooltip.style.top = `${Math.round(top)}px`;
+}
+
+function hideSeasonalSourceTooltip(trigger = null) {
+  if (trigger && state.seasonalSourceTrigger !== trigger) return;
+  window.cancelAnimationFrame(state.seasonalTooltipRaf);
+  state.seasonalTooltipRaf = 0;
+  els.seasonalSourceTooltip?.classList.remove("is-visible", "is-keyboard");
+  els.seasonalSourceTooltip?.setAttribute("aria-hidden", "true");
+  if (els.seasonalSourceTooltip) els.seasonalSourceTooltip.hidden = true;
+  els.seasonalSourceTrigger = null;
 }
 
 function translateRewardGame(game) {
@@ -866,25 +1189,25 @@ function renderMakeFilterButton() {
   els.makeFilterMeta.textContent = `${eligibleCars.filter(car => car.make === make).length} 辆车`;
 }
 
-function renderMakeOptions() {
+function renderMakeOptions(selectedMake = state.filters.make) {
   const options = getMakeOptions();
   const allButton = renderMakeOption({
     make: "all",
     label: "全部车厂",
     count: getInterfaceEligibleCars().length
-  });
+  }, selectedMake);
 
   const optionButtons = options.map(option => renderMakeOption({
     make: option.make,
     label: option.label,
     count: option.count
-  }));
+  }, selectedMake));
 
   els.makeList.innerHTML = [allButton, ...optionButtons].join("");
 }
 
-function renderMakeOption(option) {
-  const selected = state.filters.make === option.make;
+function renderMakeOption(option, selectedMake) {
+  const selected = selectedMake === option.make;
   return `
     <button class="make-option filter-option-row" type="button" data-make-value="${escapeHtml(option.make)}" aria-pressed="${selected}">
       <span class="make-option-name">
@@ -898,7 +1221,9 @@ function renderMakeOption(option) {
 }
 
 function openMakeDialog() {
-  renderMakeOptions();
+  state.makeDialogSnapshot = state.filters.make;
+  state.makeDialogTouched = false;
+  renderMakeOptions("all");
   if (typeof els.makeDialog.showModal === "function") {
     els.makeDialog.showModal();
   } else {
@@ -907,6 +1232,12 @@ function openMakeDialog() {
 }
 
 function closeMakeDialog() {
+  if (!state.makeDialogTouched && state.makeDialogSnapshot !== null) {
+    state.filters.make = state.makeDialogSnapshot;
+    render();
+  }
+  state.makeDialogSnapshot = null;
+  state.makeDialogTouched = false;
   if (typeof els.makeDialog.close === "function" && els.makeDialog.open) {
     els.makeDialog.close();
     return;
@@ -977,6 +1308,7 @@ function snapOptionRail(list, onStart) {
 
 function setMakeFilter(make) {
   state.filters.make = make || "all";
+  state.makeDialogTouched = true;
   renderMakeFilterButton();
   render();
   closeMakeDialog();
@@ -1019,7 +1351,9 @@ function renderFilterButtons() {
     const config = getFilterConfig(key);
     if (!config) return;
     const value = state.filters[key];
-    const active = key === "sort" ? value !== "random" : Array.isArray(value) && value.length > 0;
+    const active = key === "sort"
+      ? value !== "random"
+      : Array.isArray(value) ? value.length > 0 : Boolean(value);
     button.classList.toggle("is-active", active);
     button.innerHTML = `
       <strong>${escapeHtml(getFilterLabel(key, value))}</strong>
@@ -1034,6 +1368,10 @@ function getFilterLabel(key, value) {
   if (key === "sort") {
     const match = config.options.find(option => option.value === value);
     return match?.label || config.allLabel;
+  }
+  if (!MULTI_FILTER_KEYS.has(key)) {
+    if (!value) return config.allLabel;
+    return config.options.find(option => option.value === value)?.label || value;
   }
   const values = Array.isArray(value) ? value : [];
   if (!values.length) return config.allLabel;
@@ -1065,8 +1403,11 @@ function openFilterDialog(key) {
   els.filterDialog.classList.toggle("is-attribute-filter", key !== "sort");
   els.filterDialog.classList.toggle("is-sort-filter", key === "sort");
   els.filterDialogTitle.textContent = config.title;
-  els.filterDialogHint.textContent = key === "sort" ? "单选" : "可多选";
-  renderFilterOptions(key);
+  els.filterDialogHint.textContent = MULTI_FILTER_KEYS.has(key) ? "可多选" : "单选";
+  state.filterDialogSnapshot = cloneFilterValue(state.filters[key]);
+  state.filterDialogSelection = emptyFilterValue(key);
+  state.filterDialogTouched = false;
+  renderFilterOptions(key, state.filterDialogSelection);
   if (typeof els.filterDialog.showModal === "function") {
     els.filterDialog.showModal();
   } else {
@@ -1075,6 +1416,14 @@ function openFilterDialog(key) {
 }
 
 function closeFilterDialog() {
+  const key = els.filterDialog.dataset.filterKey;
+  if (!state.filterDialogTouched && key && state.filterDialogSnapshot !== null) {
+    state.filters[key] = cloneFilterValue(state.filterDialogSnapshot);
+    render();
+  }
+  state.filterDialogSnapshot = null;
+  state.filterDialogSelection = null;
+  state.filterDialogTouched = false;
   if (typeof els.filterDialog.close === "function" && els.filterDialog.open) {
     els.filterDialog.close();
     return;
@@ -1082,9 +1431,8 @@ function closeFilterDialog() {
   els.filterDialog.removeAttribute("open");
 }
 
-function renderFilterOptions(key) {
+function renderFilterOptions(key, value = state.filters[key]) {
   const config = getFilterConfig(key);
-  const value = state.filters[key];
   const multiple = MULTI_FILTER_KEYS.has(key);
   if (multiple) {
     const selected = new Set(Array.isArray(value) ? value : []);
@@ -1095,8 +1443,11 @@ function renderFilterOptions(key) {
     return;
   }
 
-  els.filterList.innerHTML = config.options.map(option => (
-    renderFilterOption(option, option.value === value, false)
+  const options = key === "sort"
+    ? config.options
+    : [{ value: "__all", label: config.allLabel }, ...config.options];
+  els.filterList.innerHTML = options.map(option => (
+    renderFilterOption(option, option.value === (value || "__all"), false)
   )).join("");
 }
 
@@ -1115,21 +1466,26 @@ function renderFilterOption(option, selected, multiple) {
 
 function setFilterValue(key, value) {
   if (!key) return;
+  state.filterDialogTouched = true;
   if (MULTI_FILTER_KEYS.has(key)) {
     const previousScrollTop = els.filterList.scrollTop;
-    const selected = new Set(Array.isArray(state.filters[key]) ? state.filters[key] : []);
+    const selected = new Set(Array.isArray(state.filterDialogSelection) ? state.filterDialogSelection : []);
     if (value === "__all") selected.clear();
     else if (selected.has(value)) selected.delete(value);
     else selected.add(value);
-    state.filters[key] = [...selected];
+    state.filterDialogSelection = [...selected];
+    state.filters[key] = [...state.filterDialogSelection];
     renderFilterButtons();
-    renderFilterOptions(key);
+    renderFilterOptions(key, state.filterDialogSelection);
     els.filterList.scrollTop = previousScrollTop;
     render();
     return;
   }
 
-  state.filters[key] = value || "random";
+  state.filterDialogSelection = key === "sort"
+    ? value || "random"
+    : value === "__all" ? "" : value;
+  state.filters[key] = state.filterDialogSelection;
   if (key === "sort") {
     if (state.filters.sort === "random") refreshRandomOrder();
     else state.randomOrder.clear();
@@ -1139,10 +1495,22 @@ function setFilterValue(key, value) {
   closeFilterDialog();
 }
 
+function cloneFilterValue(value) {
+  return Array.isArray(value) ? [...value] : value;
+}
+
+function emptyFilterValue(key) {
+  return MULTI_FILTER_KEYS.has(key) ? [] : key === "sort" ? "random" : "";
+}
+
 function render() {
   renderStats();
   renderMakeFilterButton();
   renderFilterButtons();
+  renderSearchResults();
+}
+
+function renderSearchResults() {
   const cars = getVisibleCars();
   els.visibleCount.textContent = `${cars.length} 辆`;
   renderCars(cars);
@@ -1170,6 +1538,7 @@ function getInterfaceEligibleCars() {
 
 function getVisibleCars() {
   const { search, owned, make, rarity, carType, era, group, drivetrain, country, source, singleSource, sort } = state.filters;
+  const makeAlias = MAKE_SEARCH_ALIASES[search.replace(/\s+/gu, "")] || "";
   const filtered = getInterfaceEligibleCars().filter(car => {
     const ownedStatus = isOwned(car.id) ? "owned" : "missing";
     if (sort.startsWith("owned-") && ownedStatus !== "owned") return false;
@@ -1179,13 +1548,15 @@ function getVisibleCars() {
     if (carType.length && !carType.includes(car.carType)) return false;
     if (era.length && !era.includes(car.era)) return false;
     if (group.length && !group.includes(car.group)) return false;
-    if (drivetrain.length && !drivetrain.includes(car.drivetrain)) return false;
+    if (drivetrain && drivetrain !== car.drivetrain) return false;
     if (country.length && !country.includes(car.country)) return false;
     if (source.length && !(car.sourceItems || []).some(item => source.includes(item.value))) return false;
     if (singleSource && getSourceMethodCount(car.sourceItems) !== 1) return false;
     if (!search) return true;
+    if (makeAlias) return car.make === makeAlias;
+    if (/^(?:18|19|20|21)\d0s$/i.test(search)) return false;
 
-    return [
+    const searchValues = [
       car.vehicle,
       state.collection.cars[car.id]?.customName,
       car.fullName,
@@ -1196,14 +1567,14 @@ function getVisibleCars() {
       String(car.year ?? ""),
       car.country,
       translateCountry(car.country),
-      car.era,
-      car.sourceText,
+      car.sourceSearchText,
+      ...(Array.isArray(car.searchKeywords) ? car.searchKeywords : []),
       car.rarity,
       translateRarity(car.rarity),
       car.drivetrain,
-      translateDrivetrain(car.drivetrain),
-      car.group
-    ].some(value => String(value).toLowerCase().includes(search));
+      translateDrivetrain(car.drivetrain)
+    ];
+    return searchValues.some(value => matchesSearchValue(value, search));
   });
 
   return filtered.sort(createSorter(sort));
@@ -1270,13 +1641,36 @@ function shuffle(items) {
 }
 
 function renderCars(cars) {
+  clearPerformanceHover();
+  hideSeasonalSourceTooltip();
+  const renderToken = ++state.carRenderToken;
   if (!cars.length) {
     els.vehicleGrid.innerHTML = `<p class="empty-state">没有符合条件的车辆。</p>`;
     return;
   }
 
-  els.vehicleGrid.innerHTML = cars.map(renderCarCard).join("");
-  queuePhotoLoading();
+  const batchSize = 72;
+  if (cars.length <= batchSize * 2) {
+    els.vehicleGrid.innerHTML = cars.map(renderCarCard).join("");
+    queuePhotoLoading();
+    return;
+  }
+
+  els.vehicleGrid.replaceChildren();
+  let offset = 0;
+  const appendBatch = () => {
+    if (renderToken !== state.carRenderToken) return;
+    const template = document.createElement("template");
+    template.innerHTML = cars.slice(offset, offset + batchSize).map(renderCarCard).join("");
+    els.vehicleGrid.append(template.content);
+    offset += batchSize;
+    if (offset < cars.length) {
+      window.requestAnimationFrame(appendBatch);
+      return;
+    }
+    queuePhotoLoading();
+  };
+  appendBatch();
 }
 
 function renderCarCard(car) {
@@ -1285,6 +1679,7 @@ function renderCarCard(car) {
   const rarityClass = `rarity-${car.rarity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   const performanceClass = `performance-${String(car.group || "unknown").toLowerCase()}`;
   const displayName = getDisplayCarName(car);
+  const copyName = getCopyCarName(car);
   const photoUrl = getCarImageUrl(car);
   const imageSrc = photoUrl || PLACEHOLDER_IMAGE;
   const imageLoadedAttribute = photoUrl ? ` data-photo-loaded="true"` : "";
@@ -1311,7 +1706,7 @@ function renderCarCard(car) {
       <div class="card-body">
         <div class="car-title-row">
           <div class="car-title">
-            <h3><button class="car-name-copy-button" type="button" data-copy-car-name="${escapeHtml(displayName)}" aria-label="复制车名：${escapeHtml(displayName)}" title="点击复制车名">${escapeHtml(displayName)}</button></h3>
+            <h3><button class="car-name-copy-button" type="button" data-copy-car-name="${escapeHtml(copyName)}" aria-label="复制车名：${escapeHtml(copyName)}" title="点击复制车名">${escapeHtml(displayName)}</button></h3>
             <p>${identityItems.map(item => escapeHtml(item)).join(" · ")}</p>
             <div class="speak-actions" aria-label="读音">
               <button class="speak-button" type="button" data-speak-text="${escapeHtml(vehicleSpeech)}" data-audio-id="${escapeHtml(car.id)}">读车型</button>
@@ -1331,7 +1726,7 @@ function renderCarCard(car) {
           <dt>${renderPriceLabel(car)}</dt>
           <dd>${escapeHtml(formatVehiclePrice(car))}</dd>
           <dt>来源</dt>
-          <dd>${escapeHtml(car.sourceText || "-")}</dd>
+          <dd>${renderCardSource(car)}</dd>
         </dl>
       </div>
     </article>
@@ -1419,16 +1814,10 @@ async function copyCarName(name, button) {
     } else {
       copyTextFallback(value);
     }
-    button.classList.add("is-copied");
-    window.setTimeout(() => button.classList.remove("is-copied"), 700);
-    setStatus(`已复制车名：${value}`, "ok");
   } catch (error) {
     console.warn("car name not copied:", error);
     try {
       copyTextFallback(value);
-      button.classList.add("is-copied");
-      window.setTimeout(() => button.classList.remove("is-copied"), 700);
-      setStatus(`已复制车名：${value}`, "ok");
     } catch {
       setStatus("复制失败，请检查浏览器剪贴板权限。", "error");
     }
@@ -1521,10 +1910,11 @@ function updateCarName(carId) {
   const copyButton = card?.querySelector("[data-copy-car-name]");
   if (!car || !card || !copyButton) return;
   const displayName = getDisplayCarName(car);
+  const copyName = getCopyCarName(car);
   const vehicleSpeech = `${displayYear(car.year)} ${car.make || ""} ${displayName}`.replace(/\s+/g, " ").trim();
   copyButton.textContent = displayName;
-  copyButton.dataset.copyCarName = displayName;
-  copyButton.setAttribute("aria-label", `复制车名：${displayName}`);
+  copyButton.dataset.copyCarName = copyName;
+  copyButton.setAttribute("aria-label", `复制车名：${copyName}`);
   card.setAttribute("aria-label", `${vehicleSpeech} 详情`);
   const speakButton = card.querySelector("[data-audio-id]");
   if (speakButton) speakButton.dataset.speakText = vehicleSpeech;
@@ -1632,6 +2022,21 @@ function getDisplayCarName(car) {
   if (!make) return vehicle;
   const prefix = new RegExp(`^${escapeRegExp(make)}(?:\\s+|$)`, "i");
   return vehicle.replace(prefix, "").trim() || vehicle;
+}
+
+function getCopyCarName(car) {
+  const make = cleanCsvText(car.make);
+  let name = cleanCsvText(getDisplayCarName(car))
+    .replace(/\b(?:Frozen|Forza)\s+Edition\b/gi, "")
+    .replace(/#\s*\d+\b/g, "")
+    .replace(/#/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (make) {
+    const prefix = new RegExp(`^${escapeRegExp(make)}(?:\\s+|$)`, "i");
+    name = name.replace(prefix, "").trim();
+  }
+  return [make, name].filter(Boolean).join(" ");
 }
 
 function escapeRegExp(value) {

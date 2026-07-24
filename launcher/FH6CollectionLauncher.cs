@@ -8,9 +8,10 @@ using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Text;
-using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 
@@ -19,63 +20,916 @@ namespace FH6CollectionLauncher
     internal sealed class LauncherSettings
     {
         public bool AllowLan;
+        public string ListenAddress = "127.0.0.1";
         public int Port = 5175;
         public bool OpenBrowser = true;
+        public string GitCodeReleaseUrl = ReleaseSources.DefaultGitCodeReleaseUrl;
+        public string GitHubReleaseUrl = ReleaseSources.DefaultGitHubReleaseUrl;
 
-        public static string SettingsPath
+        public LauncherSettings Clone()
         {
-            get { return Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "launcher-settings.json"); }
+            return new LauncherSettings
+            {
+                AllowLan = AllowLan,
+                ListenAddress = ListenAddress,
+                Port = Port,
+                OpenBrowser = OpenBrowser,
+                GitCodeReleaseUrl = GitCodeReleaseUrl,
+                GitHubReleaseUrl = GitHubReleaseUrl
+            };
         }
 
-        public static LauncherSettings Load()
+        public static bool TryValidate(LauncherSettings settings, out string message)
         {
-            LauncherSettings settings = new LauncherSettings();
+            message = null;
+            if (settings == null)
+            {
+                message = "启动设置无效。";
+                return false;
+            }
+
+            if (settings.Port < 1024 || settings.Port > 65535)
+            {
+                message = "端口必须在 1024 到 65535 之间。";
+                return false;
+            }
+
+            IPAddress address;
+            if (!IPAddress.TryParse(settings.ListenAddress, out address) || address.AddressFamily != AddressFamily.InterNetwork)
+            {
+                message = "监听地址必须是有效的 IPv4 地址。";
+                return false;
+            }
+
+            if (settings.AllowLan && !address.Equals(IPAddress.Any))
+            {
+                message = "开启局域网访问时，监听地址应为 0.0.0.0。";
+                return false;
+            }
+
+            if (!settings.AllowLan && !IPAddress.IsLoopback(address))
+            {
+                message = "仅本机访问时，监听地址必须是 127.x.x.x 回环地址。";
+                return false;
+            }
+
+            return true;
+        }
+    }
+
+    internal static class ReleaseSources
+    {
+        public const string CurrentVersion = "1.0.2";
+        public const string DefaultGitCodeReleaseUrl = "https://gitcode.com/giterman/FH6-Car-Collection/-/releases";
+        public const string DefaultGitHubReleaseUrl = "https://github.com/jebhi/FH6-Car-Collection/releases/latest";
+        public const string GitCodeLatestReleaseApiUrl = "https://api.gitcode.com/api/v5/repos/giterman/FH6-Car-Collection/releases/latest";
+        public const string GitHubLatestReleaseApiUrl = "https://api.github.com/repos/jebhi/FH6-Car-Collection/releases/latest";
+
+        public static bool IsWebUrl(string value)
+        {
+            Uri uri;
+            return Uri.TryCreate(value, UriKind.Absolute, out uri) &&
+                (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        }
+    }
+
+    internal static class LauncherEnvironment
+    {
+        private const string SingleFileCollectionVariable = "FH6_COLLECTION_PATH";
+        private const string SingleFileExecutableVariable = "FH6_OUTER_EXE_PATH";
+
+        public static string DistributionDirectory
+        {
+            get
+            {
+                string collectionPath = Environment.GetEnvironmentVariable(SingleFileCollectionVariable);
+                if (!string.IsNullOrWhiteSpace(collectionPath))
+                {
+                    try
+                    {
+                        string directory = Path.GetDirectoryName(Path.GetFullPath(collectionPath));
+                        if (!string.IsNullOrWhiteSpace(directory)) return directory;
+                    }
+                    catch
+                    {
+                        // Fall back to the standalone launcher's directory.
+                    }
+                }
+                return Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
+            }
+        }
+
+        public static bool IsSingleFileHost
+        {
+            get { return !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(SingleFileCollectionVariable)); }
+        }
+
+        public static string DistributionExecutablePath
+        {
+            get
+            {
+                string outerExecutable = Environment.GetEnvironmentVariable(SingleFileExecutableVariable);
+                if (!string.IsNullOrWhiteSpace(outerExecutable))
+                {
+                    try
+                    {
+                        string fullPath = Path.GetFullPath(outerExecutable);
+                        if (File.Exists(fullPath)) return fullPath;
+                    }
+                    catch
+                    {
+                        // Fall back to the currently running launcher.
+                    }
+                }
+                return Path.GetFullPath(Application.ExecutablePath);
+            }
+        }
+    }
+
+    internal sealed class UpdatePackage
+    {
+        public Version Version;
+        public string TagName;
+        public string AssetName;
+        public string DownloadUrl;
+        public long Size;
+        public string Sha256;
+        public string SourceName;
+        public UpdatePackage FallbackPackage;
+    }
+
+    internal static class UpdateManager
+    {
+        public static async Task<UpdatePackage> CheckLatestAsync(LauncherSettings settings)
+        {
+            UpdatePackage gitCodePackage = await TryCheckReleaseAsync(ReleaseSources.GitCodeLatestReleaseApiUrl, false, "GitCode");
+            UpdatePackage githubPackage = await TryCheckReleaseAsync(ReleaseSources.GitHubLatestReleaseApiUrl, true, "GitHub");
+
+            bool gitCodeIsNewer = gitCodePackage != null && IsNewer(gitCodePackage.Version);
+            bool githubIsNewer = githubPackage != null && IsNewer(githubPackage.Version);
+            if (gitCodeIsNewer && (!githubIsNewer || gitCodePackage.Version.CompareTo(githubPackage.Version) >= 0))
+            {
+                if (githubIsNewer && gitCodePackage.Version.Equals(githubPackage.Version))
+                {
+                    gitCodePackage.FallbackPackage = githubPackage;
+                }
+                return gitCodePackage;
+            }
+            return githubIsNewer ? githubPackage : null;
+        }
+
+        private static async Task<UpdatePackage> TryCheckReleaseAsync(string url, bool githubApi, string sourceName)
+        {
             try
             {
-                if (!File.Exists(SettingsPath)) return settings;
-                string json = File.ReadAllText(SettingsPath, Encoding.UTF8);
-                settings.AllowLan = ReadBoolean(json, "allowLan", false);
-                settings.OpenBrowser = ReadBoolean(json, "openBrowser", true);
-                Match portMatch = Regex.Match(json, "\"port\"\\s*:\\s*(\\d+)", RegexOptions.IgnoreCase);
-                int port;
-                if (portMatch.Success && int.TryParse(portMatch.Groups[1].Value, out port) && port >= 1024 && port <= 65535)
+                string json = await DownloadStringAsync(url, githubApi);
+                JavaScriptSerializer serializer = new JavaScriptSerializer();
+                serializer.MaxJsonLength = 4000000;
+                Dictionary<string, object> release = serializer.DeserializeObject(json) as Dictionary<string, object>;
+                if (release == null) return null;
+
+                string tagName = GetString(release, "tag_name");
+                Version version = ParseVersion(tagName);
+                object[] assets = release.ContainsKey("assets") ? release["assets"] as object[] : null;
+                Dictionary<string, object> asset = FindExecutableAsset(assets);
+                string downloadUrl = GetString(asset, "browser_download_url");
+                if (version == null || asset == null || !IsSecureWebUrl(downloadUrl)) return null;
+
+                return new UpdatePackage
                 {
-                    settings.Port = port;
+                    Version = version,
+                    TagName = tagName,
+                    AssetName = GetString(asset, "name") ?? "FH6-Car-Collection-Single.exe",
+                    DownloadUrl = downloadUrl,
+                    Size = GetLong(asset, "size"),
+                    Sha256 = NormalizeDigest(GetString(asset, "digest")),
+                    SourceName = sourceName
+                };
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public static async Task<string> DownloadAsync(
+            UpdatePackage package,
+            Action<int> reportProgress,
+            Action<string> reportSource)
+        {
+            Exception primaryError;
+            try
+            {
+                return await DownloadPackageAsync(package, reportProgress, reportSource);
+            }
+            catch (Exception error)
+            {
+                primaryError = error;
+            }
+            if (package == null || package.FallbackPackage == null) throw primaryError;
+            if (reportProgress != null) reportProgress(0);
+
+            Exception fallbackError;
+            try
+            {
+                return await DownloadPackageAsync(package.FallbackPackage, reportProgress, reportSource);
+            }
+            catch (Exception error)
+            {
+                fallbackError = error;
+            }
+            throw new AggregateException(
+                "GitCode 和 GitHub 更新下载均失败。",
+                primaryError,
+                fallbackError);
+        }
+
+        private static async Task<string> DownloadPackageAsync(
+            UpdatePackage package,
+            Action<int> reportProgress,
+            Action<string> reportSource)
+        {
+            if (package == null || !IsSecureWebUrl(package.DownloadUrl)) throw new ArgumentException("更新包下载地址无效。", "package");
+            if (reportSource != null) reportSource(package.SourceName);
+            string directory = Path.Combine(Path.GetTempPath(), "FH6CarCollectionUpdate", package.Version.ToString());
+            Directory.CreateDirectory(directory);
+            string downloadPath = Path.Combine(directory, Guid.NewGuid().ToString("N") + ".exe");
+
+            EnsureTls12();
+            using (WebClient client = new WebClient())
+            {
+                client.Headers[HttpRequestHeader.UserAgent] = "FH6-Car-Collection-Updater/" + ReleaseSources.CurrentVersion;
+                client.DownloadProgressChanged += delegate(object sender, DownloadProgressChangedEventArgs eventArgs)
+                {
+                    if (reportProgress != null) reportProgress(Math.Max(0, Math.Min(100, eventArgs.ProgressPercentage)));
+                };
+                await client.DownloadFileTaskAsync(new Uri(package.DownloadUrl), downloadPath);
+            }
+
+            FileInfo file = new FileInfo(downloadPath);
+            if (!file.Exists || file.Length < 1024 * 1024) throw new InvalidDataException("下载的更新文件大小异常。");
+            if (package.Size > 0 && file.Length != package.Size) throw new InvalidDataException("更新文件大小与 Release 信息不一致。");
+            using (FileStream stream = File.OpenRead(downloadPath))
+            {
+                if (stream.ReadByte() != 'M' || stream.ReadByte() != 'Z') throw new InvalidDataException("下载文件不是有效的 Windows EXE。");
+            }
+            if (!string.IsNullOrWhiteSpace(package.Sha256))
+            {
+                string actualHash;
+                using (SHA256 sha256 = SHA256.Create())
+                using (FileStream stream = File.OpenRead(downloadPath))
+                {
+                    actualHash = BitConverter.ToString(sha256.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
+                }
+                if (!string.Equals(actualHash, package.Sha256, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new InvalidDataException("更新文件的 SHA-256 校验失败。");
                 }
             }
-            catch
-            {
-                // A damaged optional settings file should never prevent the launcher from opening.
-            }
-            return settings;
+            if (reportProgress != null) reportProgress(100);
+            return downloadPath;
         }
 
-        public void Save()
+        public static void StartReplacement(string downloadedPath)
+        {
+            string source = Path.GetFullPath(downloadedPath);
+            string target = LauncherEnvironment.DistributionExecutablePath;
+            if (!File.Exists(source)) throw new FileNotFoundException("找不到已下载的更新文件。", source);
+            if (!File.Exists(target)) throw new FileNotFoundException("找不到当前启动器 EXE。", target);
+
+            int processId = Process.GetCurrentProcess().Id;
+            string script =
+                "$ErrorActionPreference='Stop';" +
+                "Wait-Process -Id " + processId.ToString(CultureInfo.InvariantCulture) + " -ErrorAction SilentlyContinue;" +
+                "Start-Sleep -Milliseconds 500;" +
+                "Copy-Item -LiteralPath " + QuotePowerShell(source) + " -Destination " + QuotePowerShell(target) + " -Force;" +
+                "Start-Process -FilePath " + QuotePowerShell(target) + ";";
+            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            ProcessStartInfo startInfo = new ProcessStartInfo();
+            startInfo.FileName = "powershell.exe";
+            startInfo.Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand " + encoded;
+            startInfo.UseShellExecute = false;
+            startInfo.CreateNoWindow = true;
+            if (Process.Start(startInfo) == null) throw new InvalidOperationException("无法启动更新替换程序。");
+        }
+
+        private static async Task<string> DownloadStringAsync(string url, bool githubApi)
+        {
+            EnsureTls12();
+            using (WebClient client = new WebClient())
+            {
+                client.Encoding = Encoding.UTF8;
+                client.Headers[HttpRequestHeader.UserAgent] = "FH6-Car-Collection-Updater/" + ReleaseSources.CurrentVersion;
+                if (githubApi) client.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
+                return await client.DownloadStringTaskAsync(new Uri(url));
+            }
+        }
+
+        private static void EnsureTls12()
+        {
+            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072;
+        }
+
+        private static Dictionary<string, object> FindExecutableAsset(object[] assets)
+        {
+            if (assets == null) return null;
+            IEnumerable<Dictionary<string, object>> values = assets.OfType<Dictionary<string, object>>();
+            Dictionary<string, object> single = values.FirstOrDefault(item =>
+            {
+                string name = GetString(item, "name") ?? "";
+                return name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && name.IndexOf("Single", StringComparison.OrdinalIgnoreCase) >= 0;
+            });
+            return single ?? values.FirstOrDefault(item => (GetString(item, "name") ?? "").EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private static bool IsNewer(Version version)
+        {
+            Version current = ParseVersion(ReleaseSources.CurrentVersion) ?? new Version(0, 0);
+            return version != null && version.CompareTo(current) > 0;
+        }
+
+        private static Version ParseVersion(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            string text = value.Trim().TrimStart('v', 'V');
+            int suffix = text.IndexOfAny(new[] { '-', '+' });
+            if (suffix >= 0) text = text.Substring(0, suffix);
+            Version version;
+            return Version.TryParse(text, out version) ? version : null;
+        }
+
+        private static bool IsSecureWebUrl(string value)
+        {
+            Uri uri;
+            return Uri.TryCreate(value, UriKind.Absolute, out uri) && uri.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string GetString(Dictionary<string, object> value, string key)
+        {
+            object item;
+            return value != null && value.TryGetValue(key, out item) && item != null
+                ? Convert.ToString(item, CultureInfo.InvariantCulture)
+                : null;
+        }
+
+        private static long GetLong(Dictionary<string, object> value, string key)
+        {
+            object item;
+            if (value == null || !value.TryGetValue(key, out item) || item == null) return 0;
+            try { return Convert.ToInt64(item, CultureInfo.InvariantCulture); }
+            catch { return 0; }
+        }
+
+        private static string QuotePowerShell(string value)
+        {
+            return "'" + value.Replace("'", "''") + "'";
+        }
+
+        private static string NormalizeDigest(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            string digest = value.Trim();
+            int separator = digest.IndexOf(':');
+            if (separator >= 0) digest = digest.Substring(separator + 1);
+            return digest.Length == 64 && digest.All(Uri.IsHexDigit) ? digest.ToLowerInvariant() : null;
+        }
+    }
+
+    internal static class DataDirectoryLocator
+    {
+        private const string LocatorFileName = "launcher-data-location.txt";
+
+        private static string LocatorPath
+        {
+            get
+            {
+                return Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "FH6CarCollection",
+                    LocatorFileName);
+            }
+        }
+
+        public static bool TryLoad(out string dataDirectory)
+        {
+            dataDirectory = null;
+            try
+            {
+                if (!File.Exists(LocatorPath)) return false;
+                string value = File.ReadAllText(LocatorPath, Encoding.UTF8).Trim();
+                if (string.IsNullOrWhiteSpace(value)) return false;
+                dataDirectory = Path.GetFullPath(value);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static void Save(string dataDirectory)
+        {
+            string parent = Path.GetDirectoryName(LocatorPath);
+            if (!Directory.Exists(parent)) Directory.CreateDirectory(parent);
+            File.WriteAllText(LocatorPath, Path.GetFullPath(dataDirectory) + Environment.NewLine, new UTF8Encoding(false));
+        }
+    }
+
+    internal sealed class UserDataStore
+    {
+        public const string DataFileName = "fh6-user-data.json";
+        private const int MaxJsonBytes = 4000000;
+        private readonly object dataGate = new object();
+        private readonly JavaScriptSerializer serializer = new JavaScriptSerializer();
+        private readonly string dataPath;
+        private readonly bool ephemeral;
+        private Dictionary<string, object> document;
+
+        private UserDataStore(string directory, bool useMemory)
+        {
+            ephemeral = useMemory;
+            dataPath = useMemory ? null : Path.Combine(Path.GetFullPath(directory), DataFileName);
+            serializer.MaxJsonLength = MaxJsonBytes;
+            document = CreateEmptyDocument();
+        }
+
+        public string DataDirectory
+        {
+            get { return dataPath == null ? null : Path.GetDirectoryName(dataPath); }
+        }
+
+        public string DataPath
+        {
+            get { return dataPath; }
+        }
+
+        public static UserDataStore Open(string dataDirectory, string legacyDirectory)
+        {
+            if (string.IsNullOrWhiteSpace(dataDirectory)) throw new ArgumentException("个人数据目录不能为空。", "dataDirectory");
+            Directory.CreateDirectory(dataDirectory);
+            UserDataStore store = new UserDataStore(dataDirectory, false);
+            store.LoadAndMigrate(legacyDirectory);
+            return store;
+        }
+
+        public static UserDataStore CreateEphemeral()
+        {
+            return new UserDataStore(null, true);
+        }
+
+        public LauncherSettings LoadSettings()
+        {
+            lock (dataGate)
+            {
+                Dictionary<string, object> values = GetDictionary(document, "settings") ?? new Dictionary<string, object>();
+                LauncherSettings settings = new LauncherSettings();
+                settings.AllowLan = GetBoolean(values, "allowLan", false);
+                settings.OpenBrowser = GetBoolean(values, "openBrowser", true);
+                settings.Port = GetInteger(values, "port", 5175);
+                settings.ListenAddress = GetString(values, "listenAddress");
+                settings.GitCodeReleaseUrl = GetString(values, "gitCodeReleaseUrl");
+                settings.GitHubReleaseUrl = GetString(values, "githubReleaseUrl");
+
+                if (string.IsNullOrWhiteSpace(settings.ListenAddress))
+                {
+                    settings.ListenAddress = settings.AllowLan ? "0.0.0.0" : "127.0.0.1";
+                }
+                if (string.IsNullOrWhiteSpace(settings.GitCodeReleaseUrl))
+                {
+                    settings.GitCodeReleaseUrl = ReleaseSources.DefaultGitCodeReleaseUrl;
+                }
+                if (!ReleaseSources.IsWebUrl(settings.GitHubReleaseUrl))
+                {
+                    settings.GitHubReleaseUrl = ReleaseSources.DefaultGitHubReleaseUrl;
+                }
+
+                string validationMessage;
+                if (!LauncherSettings.TryValidate(settings, out validationMessage))
+                {
+                    settings.ListenAddress = settings.AllowLan ? "0.0.0.0" : "127.0.0.1";
+                    settings.Port = 5175;
+                }
+                return settings;
+            }
+        }
+
+        public void SaveSettings(LauncherSettings settings)
+        {
+            string validationMessage;
+            if (!LauncherSettings.TryValidate(settings, out validationMessage)) throw new ArgumentException(validationMessage);
+
+            lock (dataGate)
+            {
+                object previous;
+                bool hadPrevious = document.TryGetValue("settings", out previous);
+                document["settings"] = ToSettingsDictionary(settings);
+                try
+                {
+                    SaveDocument();
+                }
+                catch
+                {
+                    if (hadPrevious) document["settings"] = previous;
+                    else document.Remove("settings");
+                    throw;
+                }
+            }
+        }
+
+        public string GetCollectionJson()
+        {
+            lock (dataGate)
+            {
+                return serializer.Serialize(GetDictionary(document, "collection") ?? EmptyCollection());
+            }
+        }
+
+        public string MergeCollectionJson(string incomingJson)
+        {
+            lock (dataGate)
+            {
+                Dictionary<string, object> incoming;
+                try
+                {
+                    incoming = serializer.DeserializeObject(incomingJson) as Dictionary<string, object>;
+                }
+                catch (Exception)
+                {
+                    throw new ArgumentException("收藏 JSON 格式无效。");
+                }
+
+                if (incoming == null || GetDictionary(incoming, "cars") == null)
+                {
+                    throw new ArgumentException("收藏数据缺少 cars 字段。");
+                }
+
+                Dictionary<string, object> previous = GetDictionary(document, "collection") ?? EmptyCollection();
+                Dictionary<string, object> merged = MergeCollections(previous, incoming);
+                document["collection"] = merged;
+                try
+                {
+                    SaveDocument();
+                }
+                catch
+                {
+                    document["collection"] = previous;
+                    throw;
+                }
+                return serializer.Serialize(merged);
+            }
+        }
+
+        private void LoadAndMigrate(string legacyDirectory)
+        {
+            lock (dataGate)
+            {
+                bool changed = false;
+                if (File.Exists(dataPath))
+                {
+                    document = ReadDocumentWithBackup(dataPath);
+                    if (GetDictionary(document, "collection") == null && GetDictionary(document, "cars") != null)
+                    {
+                        Dictionary<string, object> legacyShape = document;
+                        document = CreateEmptyDocument();
+                        document["collection"] = legacyShape;
+                        changed = true;
+                    }
+                }
+                else
+                {
+                    document = CreateEmptyDocument();
+                    changed = true;
+                }
+
+                Dictionary<string, object> settings = GetDictionary(document, "settings");
+                if (settings == null)
+                {
+                    settings = new Dictionary<string, object>();
+                    document["settings"] = settings;
+                    changed = true;
+                }
+                if (GetDictionary(document, "collection") == null)
+                {
+                    document["collection"] = EmptyCollection();
+                    changed = true;
+                }
+
+                if (!GetBoolean(document, "legacyMigrated", false))
+                {
+                    ImportLegacyFiles(legacyDirectory, settings);
+                    document["legacyMigrated"] = true;
+                    changed = true;
+                }
+
+                changed = EnsureSettingDefaults(settings) || changed;
+                if (GetInteger(document, "schemaVersion", 0) != 1)
+                {
+                    document["schemaVersion"] = 1;
+                    changed = true;
+                }
+                if (changed) SaveDocument();
+            }
+        }
+
+        private void ImportLegacyFiles(string legacyDirectory, Dictionary<string, object> settings)
+        {
+            ImportLegacyDirectory(DataDirectory, settings);
+            if (!string.IsNullOrWhiteSpace(legacyDirectory) &&
+                !string.Equals(Path.GetFullPath(legacyDirectory), Path.GetFullPath(DataDirectory), StringComparison.OrdinalIgnoreCase))
+            {
+                ImportLegacyDirectory(legacyDirectory, settings);
+            }
+        }
+
+        private void ImportLegacyDirectory(string directory, Dictionary<string, object> settings)
+        {
+            if (string.IsNullOrWhiteSpace(directory)) return;
+            string legacySettingsPath = Path.Combine(directory, "launcher-settings.json");
+            string legacyCollectionPath = Path.Combine(directory, "portable-collection.json");
+
+            Dictionary<string, object> legacySettings = TryReadDictionary(legacySettingsPath);
+            if (legacySettings != null)
+            {
+                CopyIfMissing(legacySettings, settings, "allowLan");
+                CopyIfMissing(legacySettings, settings, "port");
+                CopyIfMissing(legacySettings, settings, "openBrowser");
+                CopyIfMissing(legacySettings, settings, "listenAddress");
+            }
+
+            Dictionary<string, object> legacyCollection = TryReadDictionary(legacyCollectionPath);
+            if (legacyCollection != null && GetDictionary(legacyCollection, "cars") != null)
+            {
+                document["collection"] = MergeCollections(
+                    GetDictionary(document, "collection") ?? EmptyCollection(),
+                    legacyCollection);
+            }
+        }
+
+        private Dictionary<string, object> ReadDocumentWithBackup(string path)
+        {
+            Dictionary<string, object> value = TryReadDictionary(path);
+            if (value != null) return value;
+
+            value = TryReadDictionary(path + ".bak");
+            if (value != null) return value;
+            throw new InvalidDataException("个人数据文件无法读取，且没有可用备份：\n" + path);
+        }
+
+        private Dictionary<string, object> TryReadDictionary(string path)
         {
             try
             {
-                string json = string.Format(
-                    "{{\r\n  \"allowLan\": {0},\r\n  \"port\": {1},\r\n  \"openBrowser\": {2}\r\n}}\r\n",
-                    AllowLan.ToString().ToLowerInvariant(),
-                    Port,
-                    OpenBrowser.ToString().ToLowerInvariant());
-                File.WriteAllText(SettingsPath, json, new UTF8Encoding(false));
+                if (!File.Exists(path)) return null;
+                FileInfo file = new FileInfo(path);
+                if (file.Length > MaxJsonBytes) return null;
+                return serializer.DeserializeObject(File.ReadAllText(path, Encoding.UTF8)) as Dictionary<string, object>;
             }
             catch
             {
-                // Saving preferences is convenient but not required to run the site.
+                return null;
             }
         }
 
-        private static bool ReadBoolean(string json, string key, bool fallback)
+        private void SaveDocument()
         {
-            Match match = Regex.Match(json, "\"" + Regex.Escape(key) + "\"\\s*:\\s*(true|false)", RegexOptions.IgnoreCase);
-            return match.Success ? string.Equals(match.Groups[1].Value, "true", StringComparison.OrdinalIgnoreCase) : fallback;
+            if (ephemeral) return;
+            string json = serializer.Serialize(document) + Environment.NewLine;
+            string temporaryPath = dataPath + ".tmp-" + Guid.NewGuid().ToString("N");
+            File.WriteAllText(temporaryPath, json, new UTF8Encoding(false));
+            if (File.Exists(dataPath))
+            {
+                File.Replace(temporaryPath, dataPath, dataPath + ".bak", true);
+            }
+            else
+            {
+                File.Move(temporaryPath, dataPath);
+            }
+        }
+
+        private static Dictionary<string, object> CreateEmptyDocument()
+        {
+            return new Dictionary<string, object>
+            {
+                { "schemaVersion", 1 },
+                { "legacyMigrated", false },
+                { "settings", new Dictionary<string, object>() },
+                { "collection", EmptyCollection() }
+            };
+        }
+
+        private static Dictionary<string, object> ToSettingsDictionary(LauncherSettings settings)
+        {
+            return new Dictionary<string, object>
+            {
+                { "allowLan", settings.AllowLan },
+                { "listenAddress", settings.ListenAddress },
+                { "port", settings.Port },
+                { "openBrowser", settings.OpenBrowser },
+                { "gitCodeReleaseUrl", settings.GitCodeReleaseUrl ?? "" },
+                { "githubReleaseUrl", settings.GitHubReleaseUrl ?? ReleaseSources.DefaultGitHubReleaseUrl }
+            };
+        }
+
+        private static bool EnsureSettingDefaults(Dictionary<string, object> settings)
+        {
+            bool changed = false;
+            bool allowLan = GetBoolean(settings, "allowLan", false);
+            if (!settings.ContainsKey("allowLan")) { settings["allowLan"] = false; changed = true; }
+            if (!settings.ContainsKey("listenAddress")) { settings["listenAddress"] = allowLan ? "0.0.0.0" : "127.0.0.1"; changed = true; }
+            if (!settings.ContainsKey("port")) { settings["port"] = 5175; changed = true; }
+            if (!settings.ContainsKey("openBrowser")) { settings["openBrowser"] = true; changed = true; }
+            if (!settings.ContainsKey("gitCodeReleaseUrl")) { settings["gitCodeReleaseUrl"] = ReleaseSources.DefaultGitCodeReleaseUrl; changed = true; }
+            if (!settings.ContainsKey("githubReleaseUrl")) { settings["githubReleaseUrl"] = ReleaseSources.DefaultGitHubReleaseUrl; changed = true; }
+            return changed;
+        }
+
+        private static void CopyIfMissing(Dictionary<string, object> source, Dictionary<string, object> destination, string key)
+        {
+            object value;
+            if (!destination.ContainsKey(key) && source.TryGetValue(key, out value)) destination[key] = value;
+        }
+
+        private static Dictionary<string, object> MergeCollections(Dictionary<string, object> current, Dictionary<string, object> incoming)
+        {
+            Dictionary<string, object> currentCars = GetDictionary(current, "cars") ?? new Dictionary<string, object>();
+            Dictionary<string, object> incomingCars = GetDictionary(incoming, "cars") ?? new Dictionary<string, object>();
+            Dictionary<string, object> cars = new Dictionary<string, object>();
+            foreach (string id in currentCars.Keys.Concat(incomingCars.Keys).Distinct())
+            {
+                object currentCar;
+                object incomingCar;
+                bool hasCurrent = currentCars.TryGetValue(id, out currentCar);
+                bool hasIncoming = incomingCars.TryGetValue(id, out incomingCar);
+                if (!hasCurrent) cars[id] = incomingCar;
+                else if (!hasIncoming) cars[id] = currentCar;
+                else
+                {
+                    long currentTime = GetEntryTimestamp(currentCar, GetString(current, "updatedAt"));
+                    long incomingTime = GetEntryTimestamp(incomingCar, GetString(incoming, "updatedAt"));
+                    cars[id] = incomingTime >= currentTime ? incomingCar : currentCar;
+                }
+            }
+
+            string currentUpdated = GetString(current, "updatedAt");
+            string incomingUpdated = GetString(incoming, "updatedAt");
+            return new Dictionary<string, object>
+            {
+                { "version", Math.Max(GetInteger(current, "version", 1), GetInteger(incoming, "version", 1)) },
+                { "updatedAt", ParseTimestamp(incomingUpdated) >= ParseTimestamp(currentUpdated) ? (object)incomingUpdated : currentUpdated },
+                { "cars", cars }
+            };
+        }
+
+        private static Dictionary<string, object> EmptyCollection()
+        {
+            return new Dictionary<string, object>
+            {
+                { "version", 1 },
+                { "updatedAt", null },
+                { "cars", new Dictionary<string, object>() }
+            };
+        }
+
+        private static Dictionary<string, object> GetDictionary(Dictionary<string, object> value, string key)
+        {
+            object item;
+            return value != null && value.TryGetValue(key, out item) ? item as Dictionary<string, object> : null;
+        }
+
+        private static string GetString(Dictionary<string, object> value, string key)
+        {
+            object item;
+            return value != null && value.TryGetValue(key, out item) && item != null
+                ? Convert.ToString(item, CultureInfo.InvariantCulture)
+                : null;
+        }
+
+        private static bool GetBoolean(Dictionary<string, object> value, string key, bool fallback)
+        {
+            object item;
+            if (value == null || !value.TryGetValue(key, out item) || item == null) return fallback;
+            bool result;
+            return bool.TryParse(Convert.ToString(item, CultureInfo.InvariantCulture), out result) ? result : fallback;
+        }
+
+        private static int GetInteger(Dictionary<string, object> value, string key, int fallback)
+        {
+            int result;
+            string text = GetString(value, key);
+            return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out result) ? result : fallback;
+        }
+
+        private static long GetEntryTimestamp(object entry, string collectionTimestamp)
+        {
+            Dictionary<string, object> car = entry as Dictionary<string, object>;
+            string modifiedAt = GetString(car, "modifiedAt");
+            return ParseTimestamp(string.IsNullOrWhiteSpace(modifiedAt) ? collectionTimestamp : modifiedAt);
+        }
+
+        private static long ParseTimestamp(string value)
+        {
+            DateTimeOffset timestamp;
+            return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out timestamp)
+                ? timestamp.UtcTicks
+                : 0;
+        }
+    }
+
+    internal sealed class DataDirectoryForm : Form
+    {
+        private readonly TextBox directory;
+
+        public string SelectedDirectory { get; private set; }
+
+        public DataDirectoryForm(string defaultDirectory)
+        {
+            Text = "选择 FH6 个人数据目录";
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            BackColor = Color.FromArgb(244, 248, 247);
+            ForeColor = Color.FromArgb(18, 27, 25);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(560, 236);
+
+            Label title = new Label();
+            title.Text = "个人收藏与设置保存位置";
+            title.Font = new Font(Font.FontFamily, 16F, FontStyle.Bold);
+            title.Location = new Point(26, 22);
+            title.AutoSize = true;
+
+            Label hint = new Label();
+            hint.Text = "首次启动请选择目录。默认与启动器同目录；旧数据会自动合并，原文件会保留。";
+            hint.ForeColor = Color.FromArgb(88, 103, 99);
+            hint.Location = new Point(28, 60);
+            hint.AutoSize = true;
+
+            directory = new TextBox();
+            directory.Text = defaultDirectory;
+            directory.Location = new Point(28, 100);
+            directory.Size = new Size(410, 25);
+
+            Button browseButton = new Button();
+            browseButton.Text = "浏览...";
+            browseButton.Location = new Point(448, 98);
+            browseButton.Size = new Size(84, 29);
+            browseButton.Click += BrowseForDirectory;
+
+            Label fileHint = new Label();
+            fileHint.Text = "将创建 " + UserDataStore.DataFileName;
+            fileHint.ForeColor = Color.FromArgb(112, 122, 119);
+            fileHint.Location = new Point(29, 133);
+            fileHint.AutoSize = true;
+
+            Button cancelButton = new Button();
+            cancelButton.Text = "取消";
+            cancelButton.DialogResult = DialogResult.Cancel;
+            cancelButton.Location = new Point(356, 180);
+            cancelButton.Size = new Size(82, 34);
+
+            Button confirmButton = new Button();
+            confirmButton.Text = "使用此目录";
+            confirmButton.Location = new Point(448, 180);
+            confirmButton.Size = new Size(84, 34);
+            confirmButton.Click += ConfirmDirectory;
+
+            Controls.AddRange(new Control[] { title, hint, directory, browseButton, fileHint, cancelButton, confirmButton });
+            AcceptButton = confirmButton;
+            CancelButton = cancelButton;
+        }
+
+        private void BrowseForDirectory(object sender, EventArgs eventArgs)
+        {
+            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
+            {
+                dialog.Description = "选择 FH6 收藏和设置的数据目录";
+                dialog.SelectedPath = directory.Text;
+                dialog.ShowNewFolderButton = true;
+                if (dialog.ShowDialog(this) == DialogResult.OK) directory.Text = dialog.SelectedPath;
+            }
+        }
+
+        private void ConfirmDirectory(object sender, EventArgs eventArgs)
+        {
+            try
+            {
+                string selected = Path.GetFullPath(directory.Text.Trim());
+                Directory.CreateDirectory(selected);
+                SelectedDirectory = selected;
+                DialogResult = DialogResult.OK;
+                Close();
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("无法使用这个目录。\n\n" + error.Message, "目录不可用", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
         }
     }
 
     internal sealed class ConfigForm : Form
     {
+        private readonly LauncherSettings originalSettings;
         private readonly RadioButton localOnly;
         private readonly RadioButton allowLan;
         private readonly NumericUpDown port;
@@ -85,6 +939,7 @@ namespace FH6CollectionLauncher
 
         public ConfigForm(LauncherSettings settings)
         {
+            originalSettings = settings.Clone();
             Text = "FH6 收藏启动器";
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             BackColor = Color.FromArgb(244, 248, 247);
@@ -190,8 +1045,14 @@ namespace FH6CollectionLauncher
 
         private void OnStart(object sender, EventArgs eventArgs)
         {
-            SelectedSettings = new LauncherSettings();
+            SelectedSettings = originalSettings.Clone();
             SelectedSettings.AllowLan = allowLan.Checked;
+            IPAddress originalAddress;
+            SelectedSettings.ListenAddress = allowLan.Checked
+                ? "0.0.0.0"
+                : (IPAddress.TryParse(originalSettings.ListenAddress, out originalAddress) && IPAddress.IsLoopback(originalAddress)
+                    ? originalSettings.ListenAddress
+                    : "127.0.0.1");
             SelectedSettings.Port = Decimal.ToInt32(port.Value);
             SelectedSettings.OpenBrowser = openBrowser.Checked;
             DialogResult = DialogResult.OK;
@@ -203,28 +1064,25 @@ namespace FH6CollectionLauncher
     {
         private const int MaxCollectionBytes = 2000000;
         private readonly string root;
-        private readonly string collectionPath;
         private readonly IPAddress address;
         private readonly int port;
-        private readonly object collectionGate = new object();
-        private readonly JavaScriptSerializer serializer = new JavaScriptSerializer();
-        private Dictionary<string, object> memoryCollection;
+        private readonly UserDataStore dataStore;
         private TcpListener listener;
         private Thread listenerThread;
         private volatile bool running;
 
-        public StaticSiteServer(string rootDirectory, bool allowLan, int serverPort, bool ephemeralCollection = false)
+        public StaticSiteServer(string rootDirectory, LauncherSettings settings, UserDataStore store)
+            : this(rootDirectory, settings.ListenAddress, settings.Port, store)
+        {
+        }
+
+        public StaticSiteServer(string rootDirectory, string listenAddress, int serverPort, UserDataStore store)
         {
             root = Path.GetFullPath(rootDirectory).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-            string configuredCollectionPath = Environment.GetEnvironmentVariable("FH6_COLLECTION_PATH");
-            collectionPath = ephemeralCollection
-                ? null
-                : (string.IsNullOrWhiteSpace(configuredCollectionPath)
-                    ? Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "portable-collection.json")
-                    : Path.GetFullPath(configuredCollectionPath));
-            address = allowLan ? IPAddress.Any : IPAddress.Loopback;
+            address = IPAddress.Parse(listenAddress);
             port = serverPort;
-            serializer.MaxJsonLength = MaxCollectionBytes;
+            if (store == null) throw new ArgumentNullException("store");
+            dataStore = store;
         }
 
         public void Start()
@@ -409,6 +1267,18 @@ namespace FH6CollectionLauncher
                 {
                     WriteTextResponse(stream, 400, "Bad Request", error.Message, false);
                 }
+                catch (IOException)
+                {
+                    WriteTextResponse(stream, 500, "Internal Server Error", "无法保存收藏数据，请检查个人数据目录。", false);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    WriteTextResponse(stream, 500, "Internal Server Error", "个人数据目录没有写入权限。", false);
+                }
+                catch (Exception)
+                {
+                    WriteTextResponse(stream, 500, "Internal Server Error", "无法保存收藏数据。", false);
+                }
                 return;
             }
 
@@ -417,127 +1287,12 @@ namespace FH6CollectionLauncher
 
         private string ReadSharedCollection()
         {
-            lock (collectionGate)
-            {
-                Dictionary<string, object> collection = ReadCollectionFile();
-                return serializer.Serialize(collection);
-            }
+            return dataStore.GetCollectionJson();
         }
 
         private string MergeAndSaveCollection(string incomingJson)
         {
-            lock (collectionGate)
-            {
-                Dictionary<string, object> incoming;
-                try
-                {
-                    incoming = serializer.DeserializeObject(incomingJson) as Dictionary<string, object>;
-                }
-                catch (Exception)
-                {
-                    throw new ArgumentException("收藏 JSON 格式无效。");
-                }
-                if (incoming == null || GetDictionary(incoming, "cars") == null)
-                {
-                    throw new ArgumentException("收藏数据缺少 cars 字段。");
-                }
-
-                Dictionary<string, object> merged = MergeCollections(ReadCollectionFile(), incoming);
-                string json = serializer.Serialize(merged);
-                if (collectionPath == null) memoryCollection = merged;
-                else File.WriteAllText(collectionPath, json + Environment.NewLine, new UTF8Encoding(false));
-                return json;
-            }
-        }
-
-        private Dictionary<string, object> ReadCollectionFile()
-        {
-            if (collectionPath == null) return memoryCollection ?? EmptyCollection();
-            if (!File.Exists(collectionPath)) return EmptyCollection();
-            try
-            {
-                Dictionary<string, object> value = serializer.DeserializeObject(File.ReadAllText(collectionPath, Encoding.UTF8)) as Dictionary<string, object>;
-                return value != null && GetDictionary(value, "cars") != null ? value : EmptyCollection();
-            }
-            catch
-            {
-                return EmptyCollection();
-            }
-        }
-
-        private static Dictionary<string, object> MergeCollections(Dictionary<string, object> current, Dictionary<string, object> incoming)
-        {
-            Dictionary<string, object> currentCars = GetDictionary(current, "cars") ?? new Dictionary<string, object>();
-            Dictionary<string, object> incomingCars = GetDictionary(incoming, "cars") ?? new Dictionary<string, object>();
-            Dictionary<string, object> cars = new Dictionary<string, object>();
-            foreach (string id in currentCars.Keys.Concat(incomingCars.Keys).Distinct())
-            {
-                object currentCar;
-                object incomingCar;
-                bool hasCurrent = currentCars.TryGetValue(id, out currentCar);
-                bool hasIncoming = incomingCars.TryGetValue(id, out incomingCar);
-                if (!hasCurrent) cars[id] = incomingCar;
-                else if (!hasIncoming) cars[id] = currentCar;
-                else
-                {
-                    long currentTime = GetEntryTimestamp(currentCar, GetString(current, "updatedAt"));
-                    long incomingTime = GetEntryTimestamp(incomingCar, GetString(incoming, "updatedAt"));
-                    cars[id] = incomingTime >= currentTime ? incomingCar : currentCar;
-                }
-            }
-
-            string currentUpdated = GetString(current, "updatedAt");
-            string incomingUpdated = GetString(incoming, "updatedAt");
-            return new Dictionary<string, object>
-            {
-                { "version", Math.Max(GetInteger(current, "version", 1), GetInteger(incoming, "version", 1)) },
-                { "updatedAt", ParseTimestamp(incomingUpdated) >= ParseTimestamp(currentUpdated) ? (object)incomingUpdated : currentUpdated },
-                { "cars", cars }
-            };
-        }
-
-        private static Dictionary<string, object> EmptyCollection()
-        {
-            return new Dictionary<string, object>
-            {
-                { "version", 1 },
-                { "updatedAt", null },
-                { "cars", new Dictionary<string, object>() }
-            };
-        }
-
-        private static Dictionary<string, object> GetDictionary(Dictionary<string, object> value, string key)
-        {
-            object item;
-            return value != null && value.TryGetValue(key, out item) ? item as Dictionary<string, object> : null;
-        }
-
-        private static string GetString(Dictionary<string, object> value, string key)
-        {
-            object item;
-            return value != null && value.TryGetValue(key, out item) && item != null ? Convert.ToString(item, CultureInfo.InvariantCulture) : null;
-        }
-
-        private static int GetInteger(Dictionary<string, object> value, string key, int fallback)
-        {
-            int result;
-            string text = GetString(value, key);
-            return int.TryParse(text, out result) ? result : fallback;
-        }
-
-        private static long GetEntryTimestamp(object entry, string collectionTimestamp)
-        {
-            Dictionary<string, object> car = entry as Dictionary<string, object>;
-            string modifiedAt = GetString(car, "modifiedAt");
-            return ParseTimestamp(string.IsNullOrWhiteSpace(modifiedAt) ? collectionTimestamp : modifiedAt);
-        }
-
-        private static long ParseTimestamp(string value)
-        {
-            DateTimeOffset timestamp;
-            return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out timestamp)
-                ? timestamp.UtcTicks
-                : 0;
+            return dataStore.MergeCollectionJson(incomingJson);
         }
 
         private static void WriteJsonResponse(Stream stream, int code, string reason, string json, bool headOnly)
@@ -607,36 +1362,35 @@ namespace FH6CollectionLauncher
         {
             running = false;
             if (listener != null) listener.Stop();
+            if (listenerThread != null && listenerThread.IsAlive && Thread.CurrentThread != listenerThread)
+            {
+                listenerThread.Join(1500);
+            }
+            listener = null;
+            listenerThread = null;
         }
     }
 
     internal sealed class TrayContext : ApplicationContext
     {
-        private readonly StaticSiteServer server;
+        private StaticSiteServer server;
         private readonly NotifyIcon trayIcon;
         private readonly ServerStatusForm statusForm;
-        private readonly string localUrl;
-        private readonly string lanUrl;
+        private readonly ContextMenuStrip menu;
+        private readonly UserDataStore dataStore;
+        private readonly string siteRoot;
+        private LauncherSettings settings;
+        private string localUrl;
+        private string lanUrl;
+        private bool exiting;
 
-        public TrayContext(StaticSiteServer siteServer, LauncherSettings settings)
+        public TrayContext(StaticSiteServer siteServer, LauncherSettings initialSettings, UserDataStore store, string rootDirectory)
         {
             server = siteServer;
-            localUrl = string.Format("http://127.0.0.1:{0}/", settings.Port);
-            lanUrl = settings.AllowLan ? string.Format("http://{0}:{1}/", FindLanAddress(), settings.Port) : null;
-
-            ContextMenuStrip menu = new ContextMenuStrip();
-            menu.Items.Add("显示服务信息", null, delegate { ShowStatus(); });
-            menu.Items.Add("打开网站", null, delegate { OpenBrowser(localUrl); });
-            if (settings.AllowLan)
-            {
-                menu.Items.Add("复制局域网地址", null, delegate
-                {
-                    try { Clipboard.SetText(lanUrl); }
-                    catch { }
-                });
-            }
-            menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出", null, delegate { ExitLauncher(); });
+            settings = initialSettings.Clone();
+            dataStore = store;
+            siteRoot = rootDirectory;
+            menu = new ContextMenuStrip();
 
             trayIcon = new NotifyIcon();
             trayIcon.Icon = SystemIcons.Application;
@@ -645,7 +1399,17 @@ namespace FH6CollectionLauncher
             trayIcon.Visible = true;
             trayIcon.DoubleClick += delegate { ShowStatus(); };
 
-            statusForm = new ServerStatusForm(localUrl, lanUrl, OpenBrowser, ExitLauncher);
+            UpdateUrls();
+            statusForm = new ServerStatusForm(
+                settings,
+                localUrl,
+                lanUrl,
+                dataStore.DataDirectory,
+                ApplyServerSettings,
+                OpenBrowser,
+                ShowUpdateDialog,
+                ExitLauncher);
+            RebuildTrayMenu();
             statusForm.Show();
             statusForm.Activate();
 
@@ -653,6 +1417,96 @@ namespace FH6CollectionLauncher
             trayIcon.BalloonTipTitle = "FH6 汽车收藏已启动";
             trayIcon.BalloonTipText = settings.AllowLan ? "本机：" + localUrl + "\n局域网：" + lanUrl : localUrl;
             trayIcon.ShowBalloonTip(3500);
+        }
+
+        private string ApplyServerSettings(LauncherSettings requested)
+        {
+            string validationMessage;
+            if (!LauncherSettings.TryValidate(requested, out validationMessage)) return validationMessage;
+
+            LauncherSettings previousSettings = settings.Clone();
+            StaticSiteServer replacement = new StaticSiteServer(siteRoot, requested, dataStore);
+            server.Dispose();
+            try
+            {
+                replacement.Start();
+            }
+            catch (Exception startError)
+            {
+                replacement.Dispose();
+                string restoreError = RestoreServer(previousSettings);
+                return restoreError == null
+                    ? "无法应用新的监听设置，已恢复原服务。\n\n" + startError.Message
+                    : "新设置启动失败，原服务也无法恢复。请退出后重新启动。\n\n" + startError.Message + "\n\n恢复失败：" + restoreError;
+            }
+
+            try
+            {
+                dataStore.SaveSettings(requested);
+            }
+            catch (Exception saveError)
+            {
+                replacement.Dispose();
+                string restoreError = RestoreServer(previousSettings);
+                return restoreError == null
+                    ? "无法保存设置，已恢复原服务。\n\n" + saveError.Message
+                    : "设置无法保存，原服务也无法恢复。请退出后重新启动。\n\n" + saveError.Message + "\n\n恢复失败：" + restoreError;
+            }
+
+            server = replacement;
+            settings = requested.Clone();
+            UpdateUrls();
+            RebuildTrayMenu();
+            statusForm.UpdateServerState(settings, localUrl, lanUrl);
+            return null;
+        }
+
+        private string RestoreServer(LauncherSettings previousSettings)
+        {
+            try
+            {
+                server = new StaticSiteServer(siteRoot, previousSettings, dataStore);
+                server.Start();
+                return null;
+            }
+            catch (Exception error)
+            {
+                return error.Message;
+            }
+        }
+
+        private void UpdateUrls()
+        {
+            string localHost = settings.AllowLan || string.Equals(settings.ListenAddress, "0.0.0.0", StringComparison.Ordinal)
+                ? "127.0.0.1"
+                : settings.ListenAddress;
+            localUrl = BuildUrl(localHost, settings.Port);
+            string lanAddress = settings.AllowLan ? FindLanAddress() : null;
+            lanUrl = string.IsNullOrWhiteSpace(lanAddress) ? null : BuildUrl(lanAddress, settings.Port);
+        }
+
+        private static string BuildUrl(string host, int port)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "http://{0}:{1}/", host, port);
+        }
+
+        private void RebuildTrayMenu()
+        {
+            menu.Items.Clear();
+            menu.Items.Add("显示服务信息", null, delegate { ShowStatus(); });
+            menu.Items.Add("打开网站", null, delegate { OpenBrowser(localUrl); });
+            ToolStripItem copyLan = menu.Items.Add("复制局域网地址", null, delegate { CopyText(lanUrl); });
+            copyLan.Enabled = !string.IsNullOrWhiteSpace(lanUrl);
+            menu.Items.Add("获取更新", null, delegate { ShowUpdateDialog(); });
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("退出", null, delegate { ExitLauncher(); });
+        }
+
+        private static void CopyText(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return;
+            try { Clipboard.SetText(value); }
+            catch { }
         }
 
         private static void OpenBrowser(string url)
@@ -688,11 +1542,11 @@ namespace FH6CollectionLauncher
                     .SelectMany(item => item.GetIPProperties().UnicastAddresses)
                     .Select(item => item.Address)
                     .FirstOrDefault(item => item.AddressFamily == AddressFamily.InterNetwork && IsPrivateLanAddress(item));
-                return fallback == null ? "本机IP" : fallback.ToString();
+                return fallback == null ? null : fallback.ToString();
             }
             catch
             {
-                return "本机IP";
+                return null;
             }
         }
 
@@ -728,8 +1582,54 @@ namespace FH6CollectionLauncher
             statusForm.BringToFront();
         }
 
+        private void ShowUpdateDialog()
+        {
+            using (UpdateForm form = new UpdateForm(settings, OpenBrowser, InstallDownloadedUpdate))
+            {
+                form.ShowDialog(statusForm);
+            }
+        }
+
+        private void InstallDownloadedUpdate(string downloadedPath)
+        {
+            try
+            {
+                UpdateManager.StartReplacement(downloadedPath);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("无法启动自动替换程序。\n\n" + error.Message, "自动更新失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            ExitLauncher();
+        }
+
+        private void OpenExecutableDirectoryAndExit()
+        {
+            try
+            {
+                string directory = LauncherEnvironment.DistributionDirectory;
+                if (LauncherEnvironment.IsSingleFileHost)
+                {
+                    Process.Start("explorer.exe", "\"" + directory + "\"");
+                }
+                else
+                {
+                    Process.Start("explorer.exe", "/select,\"" + Application.ExecutablePath + "\"");
+                }
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show("无法打开程序目录。\n\n" + error.Message, "FH6 收藏启动器", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            ExitLauncher();
+        }
+
         private void ExitLauncher()
         {
+            if (exiting) return;
+            exiting = true;
             statusForm.CloseForExit();
             trayIcon.Visible = false;
             trayIcon.Dispose();
@@ -740,10 +1640,32 @@ namespace FH6CollectionLauncher
 
     internal sealed class ServerStatusForm : Form
     {
+        private readonly Func<LauncherSettings, string> applySettings;
+        private readonly Action<string> openBrowser;
+        private readonly TextBox localAddress;
+        private readonly TextBox lanAddress;
+        private readonly Button localCopyButton;
+        private readonly Button lanCopyButton;
+        private readonly TextBox listenAddress;
+        private readonly NumericUpDown port;
+        private readonly CheckBox allowLan;
+        private readonly Button applyButton;
+        private LauncherSettings currentSettings;
+        private bool updatingControls;
         private bool allowClose;
 
-        public ServerStatusForm(string localUrl, string lanUrl, Action<string> openBrowser, Action exitLauncher)
+        public ServerStatusForm(
+            LauncherSettings settings,
+            string localUrl,
+            string lanUrl,
+            string dataDirectory,
+            Func<LauncherSettings, string> applyServerSettings,
+            Action<string> browserAction,
+            Action showUpdate,
+            Action exitLauncher)
         {
+            applySettings = applyServerSettings;
+            openBrowser = browserAction;
             Text = "FH6 收藏服务";
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             BackColor = Color.FromArgb(244, 248, 247);
@@ -751,7 +1673,7 @@ namespace FH6CollectionLauncher
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(520, 326);
+            ClientSize = new Size(600, 515);
 
             Label status = new Label();
             status.Text = "●  网站服务正在运行";
@@ -761,36 +1683,77 @@ namespace FH6CollectionLauncher
             status.AutoSize = true;
 
             Label hint = new Label();
-            hint.Text = "同一局域网内的手机或电脑可使用下方地址访问。";
+            hint.Text = "可在运行期间调整监听地址、端口和局域网访问范围。";
             hint.ForeColor = Color.FromArgb(88, 103, 99);
             hint.Location = new Point(30, 61);
             hint.AutoSize = true;
 
             Panel addressPanel = new Panel();
-            addressPanel.Location = new Point(28, 92);
-            addressPanel.Size = new Size(464, 150);
+            addressPanel.Location = new Point(28, 88);
+            addressPanel.Size = new Size(544, 150);
             addressPanel.BackColor = Color.White;
             addressPanel.BorderStyle = BorderStyle.FixedSingle;
 
-            AddAddressRow(addressPanel, "本机地址", localUrl, 17, openBrowser, false);
+            AddAddressRow(addressPanel, "本机地址", 17, out localAddress, out localCopyButton);
             AddAddressRow(
                 addressPanel,
                 "局域网地址",
-                lanUrl ?? "未启用局域网访问",
                 82,
-                openBrowser,
-                lanUrl == null);
+                out lanAddress,
+                out lanCopyButton);
 
-            Button openButton = CreateButton("打开网站", new Point(147, 264), new Size(108, 38), false);
-            openButton.Click += delegate { openBrowser(localUrl); };
+            Panel settingsPanel = new Panel();
+            settingsPanel.Location = new Point(28, 250);
+            settingsPanel.Size = new Size(544, 126);
+            settingsPanel.BackColor = Color.White;
+            settingsPanel.BorderStyle = BorderStyle.FixedSingle;
 
-            Button hideButton = CreateButton("隐藏到托盘", new Point(265, 264), new Size(108, 38), false);
+            Label listenLabel = CreateLabel("监听地址", new Point(16, 14), true);
+            listenAddress = new TextBox();
+            listenAddress.Location = new Point(16, 40);
+            listenAddress.Size = new Size(150, 25);
+
+            Label portLabel = CreateLabel("端口", new Point(184, 14), true);
+            port = new NumericUpDown();
+            port.Minimum = 1024;
+            port.Maximum = 65535;
+            port.Location = new Point(184, 40);
+            port.Size = new Size(90, 25);
+
+            allowLan = new CheckBox();
+            allowLan.Text = "允许局域网访问";
+            allowLan.Location = new Point(294, 41);
+            allowLan.AutoSize = true;
+            allowLan.CheckedChanged += OnLanSettingChanged;
+
+            applyButton = CreateButton("应用并重启", new Point(434, 36), new Size(92, 32), true);
+            applyButton.Click += ApplyChanges;
+
+            Label restartHint = CreateLabel("更改会短暂重启本地服务；若新端口不可用，将自动恢复原设置。", new Point(16, 84), false);
+            restartHint.ForeColor = Color.FromArgb(112, 122, 119);
+            settingsPanel.Controls.AddRange(new Control[] { listenLabel, listenAddress, portLabel, port, allowLan, applyButton, restartHint });
+
+            Label dataHint = new Label();
+            dataHint.Text = "个人数据：" + (dataDirectory ?? "仅内存自测");
+            dataHint.ForeColor = Color.FromArgb(88, 103, 99);
+            dataHint.Location = new Point(30, 391);
+            dataHint.Size = new Size(542, 40);
+            dataHint.AutoEllipsis = true;
+
+            Button openButton = CreateButton("打开网站", new Point(72, 451), new Size(102, 38), false);
+            openButton.Click += delegate { OpenCurrentAddress(localAddress); };
+
+            Button updateButton = CreateButton("获取更新", new Point(190, 451), new Size(102, 38), false);
+            updateButton.Click += delegate { showUpdate(); };
+
+            Button hideButton = CreateButton("隐藏到托盘", new Point(308, 451), new Size(102, 38), false);
             hideButton.Click += delegate { Hide(); };
 
-            Button exitButton = CreateButton("退出服务", new Point(383, 264), new Size(109, 38), true);
+            Button exitButton = CreateButton("退出服务", new Point(426, 451), new Size(102, 38), true);
             exitButton.Click += delegate { exitLauncher(); };
 
-            Controls.AddRange(new Control[] { status, hint, addressPanel, openButton, hideButton, exitButton });
+            Controls.AddRange(new Control[] { status, hint, addressPanel, settingsPanel, dataHint, openButton, updateButton, hideButton, exitButton });
+            UpdateServerState(settings, localUrl, lanUrl);
             FormClosing += delegate(object sender, FormClosingEventArgs eventArgs)
             {
                 if (allowClose) return;
@@ -799,35 +1762,100 @@ namespace FH6CollectionLauncher
             };
         }
 
-        private void AddAddressRow(Panel panel, string labelText, string address, int top, Action<string> openBrowser, bool disabled)
+        private void AddAddressRow(Panel panel, string labelText, int top, out TextBox value, out Button action)
         {
-            Label label = new Label();
-            label.Text = labelText;
-            label.Font = new Font(Font.FontFamily, 9F, FontStyle.Bold);
-            label.Location = new Point(16, top);
-            label.AutoSize = true;
+            Label label = CreateLabel(labelText, new Point(16, top), true);
 
-            TextBox value = new TextBox();
-            value.Text = address;
+            value = new TextBox();
             value.ReadOnly = true;
             value.BorderStyle = BorderStyle.FixedSingle;
-            value.BackColor = disabled ? Color.FromArgb(241, 243, 242) : Color.White;
-            value.ForeColor = disabled ? Color.FromArgb(125, 132, 129) : Color.FromArgb(16, 50, 46);
             value.Location = new Point(16, top + 24);
-            value.Size = new Size(327, 25);
+            value.Size = new Size(406, 25);
 
-            Button action = CreateButton(disabled ? "未启用" : "复制", new Point(353, top + 22), new Size(92, 29), false);
-            action.Enabled = !disabled;
+            action = CreateButton("复制", new Point(434, top + 22), new Size(92, 29), false);
+            TextBox addressValue = value;
             action.Click += delegate
             {
-                try { Clipboard.SetText(address); }
+                try { if (addressValue.Enabled) Clipboard.SetText(addressValue.Text); }
                 catch { }
             };
-            value.DoubleClick += delegate { if (!disabled) openBrowser(address); };
+            value.DoubleClick += delegate { OpenCurrentAddress(addressValue); };
             panel.Controls.AddRange(new Control[] { label, value, action });
         }
 
-        private static Button CreateButton(string text, Point location, Size size, bool dark)
+        private Label CreateLabel(string text, Point location, bool bold)
+        {
+            Label label = new Label();
+            label.Text = text;
+            label.Font = new Font(Font.FontFamily, 9F, bold ? FontStyle.Bold : FontStyle.Regular);
+            label.Location = location;
+            label.AutoSize = true;
+            return label;
+        }
+
+        private void OpenCurrentAddress(TextBox value)
+        {
+            if (value.Enabled && ReleaseSources.IsWebUrl(value.Text)) openBrowser(value.Text);
+        }
+
+        private void OnLanSettingChanged(object sender, EventArgs eventArgs)
+        {
+            if (updatingControls) return;
+            listenAddress.Text = allowLan.Checked ? "0.0.0.0" : "127.0.0.1";
+        }
+
+        private void ApplyChanges(object sender, EventArgs eventArgs)
+        {
+            LauncherSettings requested = currentSettings.Clone();
+            requested.ListenAddress = listenAddress.Text.Trim();
+            requested.Port = Decimal.ToInt32(port.Value);
+            requested.AllowLan = allowLan.Checked;
+
+            applyButton.Enabled = false;
+            UseWaitCursor = true;
+            try
+            {
+                string error = applySettings(requested);
+                if (error != null)
+                {
+                    MessageBox.Show(error, "无法应用设置", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                applyButton.Enabled = true;
+            }
+        }
+
+        public void UpdateServerState(LauncherSettings settings, string localUrl, string lanUrl)
+        {
+            currentSettings = settings.Clone();
+            updatingControls = true;
+            listenAddress.Text = settings.ListenAddress;
+            port.Value = Math.Min(port.Maximum, Math.Max(port.Minimum, settings.Port));
+            allowLan.Checked = settings.AllowLan;
+            updatingControls = false;
+
+            SetAddressState(localAddress, localCopyButton, localUrl, true);
+            SetAddressState(
+                lanAddress,
+                lanCopyButton,
+                lanUrl ?? (settings.AllowLan ? "未检测到可用的局域网 IPv4 地址" : "未启用局域网访问"),
+                lanUrl != null);
+        }
+
+        private static void SetAddressState(TextBox value, Button action, string text, bool enabled)
+        {
+            value.Text = text;
+            value.Enabled = enabled;
+            value.BackColor = enabled ? Color.White : Color.FromArgb(241, 243, 242);
+            value.ForeColor = enabled ? Color.FromArgb(16, 50, 46) : Color.FromArgb(125, 132, 129);
+            action.Enabled = enabled;
+            action.Text = enabled ? "复制" : "未启用";
+        }
+
+        internal static Button CreateButton(string text, Point location, Size size, bool dark)
         {
             Button button = new Button();
             button.Text = text;
@@ -847,11 +1875,187 @@ namespace FH6CollectionLauncher
         }
     }
 
+    internal sealed class UpdateForm : Form
+    {
+        private readonly LauncherSettings settings;
+        private readonly Action<string> installUpdate;
+        private readonly Label status;
+        private readonly ProgressBar progress;
+        private readonly Button automaticButton;
+        private readonly Button closeButton;
+        private bool updating;
+
+        public UpdateForm(LauncherSettings launcherSettings, Action<string> openBrowser, Action<string> installDownloadedUpdate)
+        {
+            settings = launcherSettings.Clone();
+            installUpdate = installDownloadedUpdate;
+            Text = "更新 FH6 收藏启动器";
+            Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            BackColor = Color.FromArgb(244, 248, 247);
+            ForeColor = Color.FromArgb(18, 27, 25);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(560, 394);
+
+            Label title = new Label();
+            title.Text = "自动更新完整 EXE";
+            title.Font = new Font(Font.FontFamily, 16F, FontStyle.Bold);
+            title.Location = new Point(27, 22);
+            title.AutoSize = true;
+
+            Label version = new Label();
+            version.Text = "当前版本 v" + ReleaseSources.CurrentVersion;
+            version.ForeColor = Color.FromArgb(88, 103, 99);
+            version.Location = new Point(30, 56);
+            version.AutoSize = true;
+
+            Label instructions = new Label();
+            instructions.Text =
+                "启动器会检查 Release、下载并直接替换当前 EXE，\n" +
+                "退出当前服务后自动替换并重新启动。个人数据不会被覆盖。";
+            instructions.ForeColor = Color.FromArgb(88, 103, 99);
+            instructions.Location = new Point(29, 84);
+            instructions.Size = new Size(500, 48);
+
+            status = new Label();
+            status.Text = "准备检查更新。";
+            status.Location = new Point(29, 143);
+            status.Size = new Size(502, 22);
+
+            progress = new ProgressBar();
+            progress.Location = new Point(29, 170);
+            progress.Size = new Size(502, 18);
+            progress.Minimum = 0;
+            progress.Maximum = 100;
+            progress.Value = 0;
+
+            Panel sourcePanel = new Panel();
+            sourcePanel.Location = new Point(28, 208);
+            sourcePanel.Size = new Size(504, 84);
+            sourcePanel.BackColor = Color.White;
+            sourcePanel.BorderStyle = BorderStyle.FixedSingle;
+
+            bool hasGitCode = ReleaseSources.IsWebUrl(settings.GitCodeReleaseUrl);
+            Button gitCodeButton = ServerStatusForm.CreateButton(
+                hasGitCode ? "GitCode 国内下载" : "GitCode 地址待配置",
+                new Point(16, 23),
+                new Size(218, 36),
+                hasGitCode);
+            gitCodeButton.Enabled = hasGitCode;
+            gitCodeButton.Click += delegate { openBrowser(settings.GitCodeReleaseUrl); };
+
+            Button githubButton = ServerStatusForm.CreateButton("GitHub Release（备用）", new Point(250, 23), new Size(236, 36), false);
+            githubButton.Enabled = ReleaseSources.IsWebUrl(settings.GitHubReleaseUrl);
+            githubButton.Click += delegate { openBrowser(settings.GitHubReleaseUrl); };
+            sourcePanel.Controls.AddRange(new Control[] { gitCodeButton, githubButton });
+
+            closeButton = ServerStatusForm.CreateButton("稍后", new Point(322, 326), new Size(92, 38), false);
+            closeButton.DialogResult = DialogResult.Cancel;
+
+            automaticButton = ServerStatusForm.CreateButton("检查并自动更新", new Point(424, 326), new Size(108, 38), true);
+            automaticButton.Click += RunAutomaticUpdate;
+
+            Controls.AddRange(new Control[] { title, version, instructions, status, progress, sourcePanel, closeButton, automaticButton });
+            CancelButton = closeButton;
+            AcceptButton = automaticButton;
+            FormClosing += delegate(object sender, FormClosingEventArgs eventArgs)
+            {
+                if (!updating) return;
+                eventArgs.Cancel = true;
+                MessageBox.Show("更新文件正在下载，请等待完成。", "正在更新", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            };
+        }
+
+        private async void RunAutomaticUpdate(object sender, EventArgs eventArgs)
+        {
+            if (updating) return;
+            updating = true;
+            automaticButton.Enabled = false;
+            closeButton.Enabled = false;
+            progress.Value = 0;
+            status.Text = "正在检查 GitCode / GitHub Release...";
+            try
+            {
+                UpdatePackage package = await UpdateManager.CheckLatestAsync(settings);
+                if (package == null)
+                {
+                    status.Text = "当前已是最新版本 v" + ReleaseSources.CurrentVersion + "。";
+                    return;
+                }
+
+                string sizeText = package.Size > 0
+                    ? string.Format(CultureInfo.InvariantCulture, "{0:0.0} MB", package.Size / 1024d / 1024d)
+                    : "未知大小";
+                DialogResult answer = MessageBox.Show(
+                    "发现新版本 " + package.TagName + "（" + sizeText + "）。\n\n" +
+                    "将从 " + package.SourceName + " 下载完整 EXE，下载完成后自动替换并重启。是否继续？",
+                    "发现可用更新",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (answer != DialogResult.Yes)
+                {
+                    status.Text = "已取消更新。";
+                    return;
+                }
+
+                status.Text = "正在从 " + package.SourceName + " 下载 " + package.AssetName + "...";
+                string downloadedPath = await UpdateManager.DownloadAsync(package, UpdateProgress, UpdateSource);
+                status.Text = "下载完成，正在退出并替换 EXE...";
+                updating = false;
+                Close();
+                installUpdate(downloadedPath);
+            }
+            catch (Exception error)
+            {
+                status.Text = "自动更新失败，可使用下方发行页手动下载。";
+                MessageBox.Show("自动更新失败。\n\n" + error.Message, "更新失败", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    updating = false;
+                    automaticButton.Enabled = true;
+                    closeButton.Enabled = true;
+                }
+            }
+        }
+
+        private void UpdateProgress(int value)
+        {
+            if (IsDisposed) return;
+            int normalized = Math.Max(progress.Minimum, Math.Min(progress.Maximum, value));
+            progress.Value = normalized;
+            status.Text = "正在下载更新... " + normalized.ToString(CultureInfo.InvariantCulture) + "%";
+        }
+
+        private void UpdateSource(string sourceName)
+        {
+            if (IsDisposed) return;
+            status.Text = "正在从 " + sourceName + " 下载完整 EXE...";
+        }
+    }
+
     internal static class Program
     {
         [STAThread]
         private static void Main(string[] args)
         {
+            if (args.Length > 0 && string.Equals(args[0], "--update-check-test", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    UpdateManager.CheckLatestAsync(new LauncherSettings()).GetAwaiter().GetResult();
+                    Environment.ExitCode = 0;
+                }
+                catch
+                {
+                    Environment.ExitCode = 1;
+                }
+                return;
+            }
             if (args.Length > 0 && string.Equals(args[0], "--self-test", StringComparison.OrdinalIgnoreCase))
             {
                 Environment.ExitCode = RunSelfTest() ? 0 : 1;
@@ -860,19 +2064,22 @@ namespace FH6CollectionLauncher
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            LauncherSettings savedSettings = LauncherSettings.Load();
+
+            string siteRoot = FindSiteRoot();
+            if (siteRoot == null)
+            {
+                MessageBox.Show("启动器旁边没有找到 index.html。\n请把启动器放在 FH6carlist 项目目录中。", "无法启动", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            UserDataStore dataStore;
+            if (!TryOpenUserDataStore(out dataStore)) return;
+            LauncherSettings savedSettings = dataStore.LoadSettings();
             using (ConfigForm form = new ConfigForm(savedSettings))
             {
                 if (form.ShowDialog() != DialogResult.OK) return;
                 LauncherSettings settings = form.SelectedSettings;
-                string siteRoot = FindSiteRoot();
-                if (siteRoot == null)
-                {
-                    MessageBox.Show("启动器旁边没有找到 index.html。\n请把启动器放在 FH6carlist 项目目录中。", "无法启动", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
-                }
-
-                StaticSiteServer server = new StaticSiteServer(siteRoot, settings.AllowLan, settings.Port);
+                StaticSiteServer server = new StaticSiteServer(siteRoot, settings, dataStore);
                 try
                 {
                     server.Start();
@@ -888,9 +2095,91 @@ namespace FH6CollectionLauncher
                     return;
                 }
 
-                settings.Save();
-                Application.Run(new TrayContext(server, settings));
+                try
+                {
+                    dataStore.SaveSettings(settings);
+                }
+                catch (Exception error)
+                {
+                    server.Dispose();
+                    MessageBox.Show(
+                        "网站服务可以启动，但无法保存启动设置。\n\n" + error.Message,
+                        "无法保存设置",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                    return;
+                }
+
+                Application.Run(new TrayContext(server, settings, dataStore, siteRoot));
             }
+        }
+
+        private static bool TryOpenUserDataStore(out UserDataStore store)
+        {
+            store = null;
+            string dataDirectory;
+            bool hasSavedLocation = DataDirectoryLocator.TryLoad(out dataDirectory);
+            bool locationChanged = !hasSavedLocation;
+            string defaultDirectory = LauncherEnvironment.DistributionDirectory;
+
+            if (!hasSavedLocation)
+            {
+                using (DataDirectoryForm form = new DataDirectoryForm(defaultDirectory))
+                {
+                    if (form.ShowDialog() != DialogResult.OK) return false;
+                    dataDirectory = form.SelectedDirectory;
+                    locationChanged = true;
+                }
+            }
+
+            try
+            {
+                store = UserDataStore.Open(dataDirectory, defaultDirectory);
+            }
+            catch (Exception firstError)
+            {
+                if (!hasSavedLocation)
+                {
+                    MessageBox.Show("无法初始化个人数据。\n\n" + firstError.Message, "个人数据不可用", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+
+                MessageBox.Show(
+                    "上次使用的个人数据目录无法打开，请重新选择。\n\n" + firstError.Message,
+                    "个人数据不可用",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                using (DataDirectoryForm form = new DataDirectoryForm(defaultDirectory))
+                {
+                    if (form.ShowDialog() != DialogResult.OK) return false;
+                    dataDirectory = form.SelectedDirectory;
+                    locationChanged = true;
+                }
+                try
+                {
+                    store = UserDataStore.Open(dataDirectory, defaultDirectory);
+                }
+                catch (Exception secondError)
+                {
+                    MessageBox.Show("无法初始化个人数据。\n\n" + secondError.Message, "个人数据不可用", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return false;
+                }
+            }
+
+            if (!locationChanged) return true;
+            try
+            {
+                DataDirectoryLocator.Save(dataDirectory);
+            }
+            catch (Exception error)
+            {
+                MessageBox.Show(
+                    "个人数据可以使用，但无法记住所选目录；下次启动时会再次询问。\n\n" + error.Message,
+                    "无法保存目录位置",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            return true;
         }
 
         private static string FindSiteRoot()
@@ -909,7 +2198,8 @@ namespace FH6CollectionLauncher
         {
             string siteRoot = FindSiteRoot();
             if (siteRoot == null) return false;
-            using (StaticSiteServer server = new StaticSiteServer(siteRoot, false, 0, true))
+            UserDataStore dataStore = UserDataStore.CreateEphemeral();
+            using (StaticSiteServer server = new StaticSiteServer(siteRoot, "127.0.0.1", 0, dataStore))
             {
                 try
                 {

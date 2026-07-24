@@ -1,28 +1,172 @@
 {
   "source": "https://forza.fandom.com/wiki/Forza_Horizon_6/Cars",
-  "syncedAt": "2026-07-16T06:14:25.673Z",
-  "wikiCars": 635,
-  "referenceCars": 636,
-  "matched": 635,
-  "changed": 45,
+  "syncedAt": "2026-07-24T12:18:30.869Z",
+  "wikiCars": 627,
+  "databaseCars": 627,
+  "matched": 627,
+  "changed": 50,
   "addedVehicles": [],
-  "addedCsvRows": 0,
-  "unmatchedReference": [
-    {
-      "id": "2025-gr-gt-prototype",
-      "carName": "2025 GR GT Prototype"
-    }
-  ],
+  "unmatchedReference": [],
   "unmatchedWiki": [],
   "changes": [
+    {
+      "id": "2016-abarth-695-biposto",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2021-aston-martin-dbx",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2016-aston-martin-vulcan",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 4",
+      "after": "Autoshow, Wheelspin, Loyalty Reward"
+    },
+    {
+      "id": "2024-chevrolet-corvette-e-ray",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Motorsport (2023)",
+      "after": "Autoshow, Wheelspin, Loyalty Reward"
+    },
+    {
+      "id": "1969-datsun-2000-roadster",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2006-dodge-ram-srt-10",
+      "before": "Seasonal: Series 2 Horizon Decades - Winter (20 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1999-dodge-viper-gts-acr-forza-edition",
+      "before": "VIP Membership",
+      "after": "Gifted DLC: VIP Membership"
+    },
+    {
+      "id": "2022-ferrari-296-gtb",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2017-ferrari-j50-preorder-car",
+      "before": "Autoshow DLC: Pre-order Bonus, Preorder Bonus",
+      "after": "Gifted: Pre-order Bonus"
+    },
+    {
+      "id": "2020-ferrari-roma",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2003-ford-f-150-svt-lightning",
+      "before": "Seasonal: Series 2 Horizon Decades - Winter (40 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1991-honda-cr-x-sir",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn (30 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2016-lamborghini-centenario-lp-770-4",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 3",
+      "after": "Autoshow, Wheelspin, Loyalty Reward"
+    },
+    {
+      "id": "1988-lamborghini-countach-lp5000-qv",
+      "before": "Seasonal: Series 2 Horizon Decades - Summer (40 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2020-lamborghini-huracan-evo",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2014-lamborghini-huracan-lp-610-4",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 2",
+      "after": "Autoshow, Wheelspin, Loyalty Reward"
+    },
+    {
+      "id": "2023-lotus-emira",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2020-lotus-evija-forza-edition",
+      "before": "VIP Membership",
+      "after": "Gifted DLC: VIP Membership"
+    },
+    {
+      "id": "2018-lotus-exige-cup-430",
+      "before": "Seasonal: Series 2 Horizon Decades - Series reward (160 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2004-maserati-mc12",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1972-mazda-cosmo-110s-series-ii",
+      "before": "Festival Playlist History Reward (500 lifetime points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2008-mazda-furai",
+      "before": "Seasonal: Series 1 Welcome to Japan - Series reward (60 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2021-mclaren-sabre",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2017-mercedes-amg-gt-r",
+      "before": "Seasonal: Series 2 Horizon Decades - Spring (20 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2021-mercedes-amg-mercedes-amg-one",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 5",
+      "after": "Autoshow, Wheelspin"
+    },
+    {
+      "id": "2021-mini-john-cooper-works-gp",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2006-mitsubishi-lancer-evolution-ix-mr",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer (30 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2010-nissan-370z",
+      "before": "Seasonal: Series 1 Welcome to Japan - Series reward (120 points)",
+      "after": "Hard to Find"
+    },
     {
       "id": "1987-nissan-be-1",
       "before": "Seasonal",
       "after": "Hard to Find"
     },
     {
-      "id": "1974-toyota-corolla-sr5",
-      "before": "Seasonal: Series 1 Welcome to Japan - Spring (30 points)",
+      "id": "1997-nissan-skyline-gt-r-v-spec",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn (15 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2021-pagani-huayra-r",
+      "before": "Seasonal",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1993-porsche-911-turbo-s-leichtbau",
+      "before": "Seasonal: Series 2 Horizon Decades - Series reward (80 points)",
       "after": "Hard to Find"
     },
     {
@@ -31,18 +175,38 @@
       "after": "Hard to Find"
     },
     {
-      "id": "1969-datsun-2000-roadster",
-      "before": "Seasonal",
+      "id": "2017-saleen-s7-lm",
+      "before": "Seasonal: Series 2 Horizon Decades - Spring (40 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1993-schuppan-962cr",
+      "before": "Seasonal: Series 2 Horizon Decades - Autumn (40 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "2013-srt-viper-gts",
+      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon",
+      "after": "Autoshow, Wheelspin, Loyalty Reward"
+    },
+    {
+      "id": "2019-subaru-sti-s209",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter (15 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1999-toyota-altezza-rs200-z-edition",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer (15 points)",
+      "after": "Hard to Find"
+    },
+    {
+      "id": "1974-toyota-corolla-sr5",
+      "before": "Seasonal: Series 1 Welcome to Japan - Spring (30 points)",
       "after": "Hard to Find"
     },
     {
       "id": "2016-toyota-land-cruiser-arctic-trucks-at37",
       "before": "Seasonal: Series 1 Welcome to Japan - Winter (30 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1972-mazda-cosmo-110s-series-ii",
-      "before": "Festival Playlist History Reward (500 lifetime points)",
       "after": "Hard to Find"
     },
     {
@@ -56,129 +220,9 @@
       "after": "Hard to Find"
     },
     {
-      "id": "1989-volkswagen-rallye-golf",
-      "before": "Seasonal: Series 2 Horizon Decades - Summer (20 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1999-toyota-altezza-rs200-z-edition",
-      "before": "Seasonal: Series 1 Welcome to Japan - Summer (15 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1991-honda-cr-x-sir",
-      "before": "Seasonal: Series 1 Welcome to Japan - Autumn (30 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2003-ford-f-150-svt-lightning",
-      "before": "Seasonal: Series 2 Horizon Decades - Winter (40 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2006-mitsubishi-lancer-evolution-ix-mr",
-      "before": "Seasonal: Series 1 Welcome to Japan - Summer (30 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2016-abarth-695-biposto",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2006-dodge-ram-srt-10",
-      "before": "Seasonal: Series 2 Horizon Decades - Winter (20 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1997-nissan-skyline-gt-r-v-spec",
-      "before": "Seasonal: Series 1 Welcome to Japan - Autumn (15 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2010-nissan-370z",
-      "before": "Seasonal: Series 1 Welcome to Japan - Series reward (120 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2019-subaru-sti-s209",
-      "before": "Seasonal: Series 1 Welcome to Japan - Winter (15 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2021-mini-john-cooper-works-gp",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2021-aston-martin-dbx",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1988-lamborghini-countach-lp5000-qv",
-      "before": "Seasonal: Series 2 Horizon Decades - Summer (40 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1993-porsche-911-turbo-s-leichtbau",
-      "before": "Seasonal: Series 2 Horizon Decades - Series reward (80 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2023-lotus-emira",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1999-dodge-viper-gts-acr-forza-edition",
+      "id": "2019-toyota-tacoma-trd-pro-forza-edition",
       "before": "VIP Membership",
       "after": "Gifted DLC: VIP Membership"
-    },
-    {
-      "id": "2013-srt-viper-gts",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon",
-      "after": "Autoshow, Wheelspin, Loyalty Reward"
-    },
-    {
-      "id": "2018-lotus-exige-cup-430",
-      "before": "Seasonal: Series 2 Horizon Decades - Series reward (160 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2020-ferrari-roma",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2024-chevrolet-corvette-e-ray",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Motorsport (2023)",
-      "after": "Autoshow, Wheelspin, Loyalty Reward"
-    },
-    {
-      "id": "2014-lamborghini-huracan-lp-610-4",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 2",
-      "after": "Autoshow, Wheelspin, Loyalty Reward"
-    },
-    {
-      "id": "2004-maserati-mc12",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2020-lamborghini-huracan-evo",
-      "before": "Seasonal",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "2017-mercedes-amg-gt-r",
-      "before": "Seasonal: Series 2 Horizon Decades - Spring (20 points)",
-      "after": "Hard to Find"
-    },
-    {
-      "id": "1993-schuppan-962cr",
-      "before": "Seasonal: Series 2 Horizon Decades - Autumn (40 points)",
-      "after": "Hard to Find"
     },
     {
       "id": "1998-tvr-cerbera-speed-12",
@@ -186,59 +230,34 @@
       "after": "Hard to Find"
     },
     {
-      "id": "2021-mclaren-sabre",
-      "before": "Seasonal",
+      "id": "1989-volkswagen-rallye-golf",
+      "before": "Seasonal: Series 2 Horizon Decades - Summer (20 points)",
       "after": "Hard to Find"
     },
     {
-      "id": "2016-lamborghini-centenario-lp-770-4",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 3",
-      "after": "Autoshow, Wheelspin, Loyalty Reward"
-    },
-    {
-      "id": "2017-ferrari-j50-preorder-car",
-      "before": "Autoshow DLC: Pre-order Bonus, Preorder Bonus",
-      "after": "Gifted: Pre-order Bonus"
-    },
-    {
-      "id": "2022-ferrari-296-gtb",
-      "before": "Seasonal",
+      "id": "2017-abarth-124-spider",
+      "before": "Seasonal: Series 3 Italian Exotics - Autumn (20 points)",
       "after": "Hard to Find"
     },
     {
-      "id": "2017-saleen-s7-lm",
-      "before": "Seasonal: Series 2 Horizon Decades - Spring (40 points)",
+      "id": "1984-de-tomaso-pantera-gt5",
+      "before": "Seasonal: Series 3 Italian Exotics - Summer (20 points)",
       "after": "Hard to Find"
     },
     {
-      "id": "2016-aston-martin-vulcan",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 4",
-      "after": "Autoshow, Wheelspin, Loyalty Reward"
-    },
-    {
-      "id": "2020-lotus-evija-forza-edition",
-      "before": "VIP Membership",
-      "after": "Gifted DLC: VIP Membership"
-    },
-    {
-      "id": "2021-mercedes-amg-mercedes-amg-one",
-      "before": "Autoshow, Wheelspin, Loyalty Reward: Forza Horizon 5",
-      "after": "Autoshow, Wheelspin"
-    },
-    {
-      "id": "2008-mazda-furai",
-      "before": "Seasonal: Series 1 Welcome to Japan - Series reward (60 points)",
+      "id": "2024-lamborghini-temerario",
+      "before": "Seasonal: Series 3 Italian Exotics - Series reward (80 points)",
       "after": "Hard to Find"
     },
     {
-      "id": "2021-pagani-huayra-r",
-      "before": "Seasonal",
+      "id": "2022-lamborghini-huracan-evo-spyder",
+      "before": "Seasonal: Series 3 Italian Exotics - Spring (20 points)",
       "after": "Hard to Find"
     },
     {
-      "id": "2019-toyota-tacoma-trd-pro-forza-edition",
-      "before": "VIP Membership",
-      "after": "Gifted DLC: VIP Membership"
+      "id": "1982-lancia-037-stradale",
+      "before": "Seasonal: Series 3 Italian Exotics - Winter (20 points)",
+      "after": "Hard to Find"
     }
   ]
 }
