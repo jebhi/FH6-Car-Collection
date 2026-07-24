@@ -192,17 +192,21 @@ namespace FH6CollectionLauncher
                 Version version = ParseVersion(tagName);
                 object[] assets = release.ContainsKey("assets") ? release["assets"] as object[] : null;
                 Dictionary<string, object> asset = FindExecutableAsset(assets);
-                string downloadUrl = GetString(asset, "browser_download_url");
+                string assetName = GetString(asset, "name") ?? "FH6-Car-Collection-Single.exe";
+                string downloadUrl = string.Equals(sourceName, "GitCode", StringComparison.Ordinal)
+                    ? BuildGitCodeDownloadUrl(tagName, assetName)
+                    : GetString(asset, "browser_download_url");
                 if (version == null || asset == null || !IsSecureWebUrl(downloadUrl)) return null;
 
                 return new UpdatePackage
                 {
                     Version = version,
                     TagName = tagName,
-                    AssetName = GetString(asset, "name") ?? "FH6-Car-Collection-Single.exe",
+                    AssetName = assetName,
                     DownloadUrl = downloadUrl,
                     Size = GetLong(asset, "size"),
-                    Sha256 = NormalizeDigest(GetString(asset, "digest")),
+                    Sha256 = NormalizeDigest(GetString(asset, "digest")) ??
+                        ExtractSha256(GetString(release, "body")),
                     SourceName = sourceName
                 };
             }
@@ -362,6 +366,26 @@ namespace FH6CollectionLauncher
         {
             Uri uri;
             return Uri.TryCreate(value, UriKind.Absolute, out uri) && uri.Scheme == Uri.UriSchemeHttps;
+        }
+
+        private static string BuildGitCodeDownloadUrl(string tagName, string assetName)
+        {
+            return "https://api.gitcode.com/api/v5/repos/giterman/FH6-Car-Collection/releases/" +
+                Uri.EscapeDataString(tagName ?? "") +
+                "/attach_files/" +
+                Uri.EscapeDataString(assetName ?? "") +
+                "/download";
+        }
+
+        private static string ExtractSha256(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            foreach (string token in value.Split(new[] { ' ', '\t', '\r', '\n', ':', '`' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string digest = NormalizeDigest(token);
+                if (digest != null) return digest;
+            }
+            return null;
         }
 
         private static string GetString(Dictionary<string, object> value, string key)
