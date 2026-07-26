@@ -995,7 +995,8 @@ h2 {
   object-fit: cover;
 }
 
-.owned-flag {
+.owned-flag,
+.setup-card-label {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -1006,6 +1007,14 @@ h2 {
   box-shadow: 0 5px 16px rgba(15, 80, 58, 0.18);
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.setup-card-label {
+  z-index: 3;
+  max-width: calc(100% - 70px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .vehicle-card.is-just-owned .owned-flag {
@@ -1602,6 +1611,84 @@ h2 {
   display: grid;
   gap: 10px;
   padding: 12px;
+}
+
+.detail-setups-card {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.detail-setup-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.detail-setup-list {
+  display: grid;
+  gap: 9px;
+}
+
+.detail-setup-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.detail-setup-index {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--fh-teal, #075f61);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.detail-setup-field {
+  min-width: 0;
+}
+
+.detail-setup-field input {
+  min-height: 42px;
+}
+
+.detail-setup-add,
+.detail-setup-remove {
+  min-height: 38px;
+  padding: 7px 12px;
+}
+
+.detail-setup-add {
+  color: #07100c;
+  background: var(--fh-lime, #c9ff00);
+}
+
+.detail-setup-remove {
+  color: #ffffff;
+  background: #222825;
+}
+
+.detail-setup-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.detail-setup-empty {
+  padding: 13px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 5px;
+  color: var(--muted);
+  background: #f5f7f4;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.55;
 }
 
 .detail-seasonal-item {
@@ -5199,6 +5286,20 @@ body.is-embedded-tab {
   font-weight: 900;
 }
 
+.image-frame .setup-card-label {
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  padding: 6px 9px;
+  border: 1px solid rgba(27, 67, 0, 0.3);
+  border-radius: 4px;
+  color: #07100c;
+  background: var(--fh-lime, #c9ff00);
+  box-shadow: 0 7px 18px rgba(21, 49, 0, 0.22);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
 .image-owned-toggle {
   position: absolute;
   z-index: 3;
@@ -5554,10 +5655,27 @@ body.is-embedded-tab {
 .detail-info .detail-highlights .ui-metric,
 .detail-info .detail-list .ui-field,
 .detail-info .detail-name-card,
+.detail-info .detail-setups-card,
 .detail-info .detail-intro-card {
   color: #111412 !important;
   background: #ffffff !important;
   background-image: none !important;
+}
+
+@media (max-width: 620px) {
+  .detail-setup-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .detail-setup-index {
+    width: 30px;
+    height: 30px;
+  }
+
+  .detail-setup-remove {
+    grid-column: 2;
+    justify-self: end;
+  }
 }
 
 .detail-info .detail-highlights .ui-metric span,
