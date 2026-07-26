@@ -1552,6 +1552,7 @@ function expandOwnedSetupCards(cars) {
   return cars.flatMap(car => {
     const entry = state.collection.cars[car.id] || {};
     const setups = normalizeCarSetups(entry.setups, entry.owned === true);
+    if (setups.length <= 1) return [{ ...car, hideOwnedFlag: true }];
     return setups.map(setup => ({ ...car, cardSetup: setup }));
   });
 }
@@ -1743,7 +1744,7 @@ function renderCarCard(car) {
         <img src="${escapeHtml(imageSrc)}" data-photo-id="${escapeHtml(car.id)}" data-photo-ref-id="${escapeHtml(car.referenceId || car.id)}"${imageLoadedAttribute} loading="lazy" decoding="async" alt="${escapeHtml(vehicleSpeech)}">
         ${setupLabel
           ? `<span class="setup-card-label">${escapeHtml(setupLabel)}</span>`
-          : (owned ? '<span class="owned-flag">已收藏</span>' : "")}
+          : (owned && !car.hideOwnedFlag ? '<span class="owned-flag">已收藏</span>' : "")}
         <label class="owned-toggle image-owned-toggle" aria-label="${owned ? "取消收藏" : "标记为已收藏"}">
           <input type="checkbox" data-owned-toggle data-car-id="${escapeHtml(car.id)}"${owned ? " checked" : ""}>
           <span class="owned-check" aria-hidden="true">
