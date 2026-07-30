@@ -1757,7 +1757,7 @@ function renderCarCard(car) {
       <div class="card-body">
         <div class="car-title-row">
           <div class="car-title">
-            <h3><button class="car-name-copy-button" type="button" data-copy-car-name="${escapeHtml(copyName)}" aria-label="复制车名：${escapeHtml(copyName)}" title="点击复制车名">${escapeHtml(displayName)}</button></h3>
+            <h3><button class="car-name-copy-button" type="button" data-copy-car-name="${escapeHtml(copyName)}" aria-label="复制车名：${escapeHtml(copyName)}">${escapeHtml(displayName)}</button></h3>
             <p>${identityItems.map(item => escapeHtml(item)).join(" · ")}</p>
             <div class="speak-actions" aria-label="读音">
               <button class="speak-button" type="button" data-speak-text="${escapeHtml(vehicleSpeech)}" data-audio-id="${escapeHtml(car.id)}">读车型</button>
