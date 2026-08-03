@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FH6 汽车收藏</title>
     <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=20260722b">
+    <link rel="stylesheet" href="styles.css?v=20260803e">
     <script>try{if(sessionStorage.getItem("fh6carlist.page-entry")==="1"){sessionStorage.removeItem("fh6carlist.page-entry");document.documentElement.classList.add("fh-page-entering")}}catch{}</script>
   </head>
   <body>
@@ -121,7 +121,10 @@
 
       <section class="list-header">
         <h2>车辆列表</h2>
-        <span id="visibleCount">0 辆</span>
+        <div class="list-header-actions">
+          <button class="button collection-select-all-button" id="selectAllOwnedBtn" type="button" disabled>全选收藏</button>
+          <span id="visibleCount">0 辆</span>
+        </div>
       </section>
 
       <main class="vehicle-grid" id="vehicleGrid" aria-live="polite">
@@ -169,6 +172,6 @@
     <script src="collection-sync.js"></script>
     <script src="speech.js"></script>
     <script src="site.js?v=20260718c"></script>
-    <script src="app.js?v=20260722c"></script>
+    <script src="app.js?v=20260803e"></script>
   </body>
 </html>

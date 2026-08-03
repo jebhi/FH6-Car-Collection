@@ -2,7 +2,8 @@ const CAR_DATABASE_FILE = "./data/cars.json";
 const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260722b";
+const ASSET_VERSION = "20260726a";
+const COLLECTION_SCHEMA_VERSION = 2;
 
 const CAR_TYPE_TRANSLATIONS = {
   "Buggies": "越野沙滩车",
@@ -145,6 +146,8 @@ function cacheElements() {
   els.introInput = document.getElementById("introInput");
   els.carNameInput = document.getElementById("carNameInput");
   els.introCount = document.getElementById("introCount");
+  els.setupList = document.getElementById("setupList");
+  els.addSetupBtn = document.getElementById("addSetupBtn");
   els.saveIntroBtn = document.getElementById("saveIntroBtn");
   els.detailBackBtn = document.getElementById("detailBackBtn");
   els.seasonalSourceTooltip = document.createElement("div");
@@ -160,6 +163,9 @@ function bindEvents() {
   els.saveIntroBtn.addEventListener("click", saveIntro);
   els.detailOwnedInput.addEventListener("change", toggleDetailOwned);
   els.introInput.addEventListener("input", updateIntroCount);
+  els.addSetupBtn.addEventListener("click", addSetup);
+  els.setupList.addEventListener("change", handleSetupLabelChange);
+  els.setupList.addEventListener("click", handleSetupListClick);
   els.detailList.addEventListener("pointerover", handleSeasonalSourcePointerOver);
   els.detailList.addEventListener("pointerout", handleSeasonalSourcePointerOut);
   els.detailList.addEventListener("focusin", handleSeasonalSourceFocusIn);
@@ -209,6 +215,7 @@ function renderDetail(imageUrl) {
   updateIntroCount();
   els.detailOwnedInput.checked = saved.owned === true;
   els.detailOwnedToggle.setAttribute("aria-label", saved.owned ? "取消收藏" : "标记为已收藏");
+  renderSetupEditor(normalizeCarSetups(saved.setups, saved.owned === true), saved.owned === true);
   els.detailPricePill.textContent = canBuyInAutoshow(car)
     ? formatVehiclePrice(car)
     : `价值 ${formatVehiclePrice(car)}`;
@@ -449,15 +456,160 @@ function updateIntroCount() {
   els.introCount.textContent = `${els.introInput.value.trim().length} 字`;
 }
 
+function renderSetupEditor(setups, owned) {
+  if (!els.setupList || !els.addSetupBtn) return;
+  const normalized = normalizeCarSetups(setups, owned);
+  els.addSetupBtn.textContent = owned ? "添加车辆" : "添加并收藏";
+
+  if (!normalized.length) {
+    els.setupList.innerHTML = `
+      <div class="detail-setup-empty">
+        尚未收藏这辆车。点击“添加并收藏”即可建立第一辆车的调教标签。
+      </div>
+    `;
+    return;
+  }
+
+  els.setupList.innerHTML = normalized.map((setup, index) => {
+    const canRemove = normalized.length > 1 || !owned;
+    return `
+      <div class="detail-setup-row" data-setup-id="${escapeHtml(setup.id)}">
+        <span class="detail-setup-index" aria-hidden="true">${index + 1}</span>
+        <label class="detail-text-field detail-setup-field">
+          <span class="sr-only">第 ${index + 1} 辆车的调教标签</span>
+          <input
+            type="text"
+            maxlength="60"
+            value="${escapeHtml(setup.label)}"
+            data-setup-label
+            aria-label="第 ${index + 1} 辆车的调教标签"
+          >
+        </label>
+        <button
+          class="ui-button detail-setup-remove"
+          type="button"
+          data-remove-setup
+          ${canRemove ? "" : "disabled"}
+          aria-label="移除${escapeHtml(setup.label)}"
+        >移除</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function addSetup() {
+  if (!state.car) return;
+  const current = state.collection.cars[state.car.id] || {};
+  const setups = normalizeCarSetups(current.setups, current.owned === true);
+  const modifiedAt = new Date().toISOString();
+  const setup = {
+    id: createSetupId(),
+    label: getDefaultSetupLabel(setups.length),
+    createdAt: modifiedAt,
+    modifiedAt
+  };
+  saveSetupChanges([...setups, setup], true, "已添加一辆车，可继续编辑调教标签。");
+
+  requestAnimationFrame(() => {
+    const input = [...els.setupList.querySelectorAll("[data-setup-label]")].at(-1);
+    input?.focus();
+    input?.select();
+  });
+}
+
+function handleSetupLabelChange(event) {
+  const input = event.target.closest("[data-setup-label]");
+  if (!input || !state.car) return;
+  const row = input.closest("[data-setup-id]");
+  const rows = [...els.setupList.querySelectorAll("[data-setup-id]")];
+  const index = Math.max(0, rows.indexOf(row));
+  input.value = cleanCsvText(input.value) || getDefaultSetupLabel(index);
+  const current = state.collection.cars[state.car.id] || {};
+  saveSetupChanges(readSetupInputs(), current.owned === true, "调教标签已保存。");
+}
+
+function handleSetupListClick(event) {
+  const button = event.target.closest("[data-remove-setup]");
+  if (!button || button.disabled || !state.car) return;
+  const row = button.closest("[data-setup-id]");
+  const setupId = row?.dataset.setupId;
+  const current = state.collection.cars[state.car.id] || {};
+  const setups = normalizeCarSetups(current.setups, current.owned === true);
+  if (current.owned === true && setups.length <= 1) {
+    setStatus("已收藏车辆至少需要保留一个调教标签。", "warn");
+    return;
+  }
+  const nextSetups = setups.filter(setup => setup.id !== setupId);
+  saveSetupChanges(nextSetups, current.owned === true && nextSetups.length > 0, "已移除这辆车的调教记录。");
+}
+
+function readSetupInputs() {
+  if (!els.setupList) return [];
+  return [...els.setupList.querySelectorAll("[data-setup-id]")].map((row, index) => {
+    const current = state.collection.cars[state.car.id]?.setups?.find(setup => setup.id === row.dataset.setupId) || {};
+    const modifiedAt = new Date().toISOString();
+    return {
+      id: row.dataset.setupId || createSetupId(),
+      label: cleanCsvText(row.querySelector("[data-setup-label]")?.value) || getDefaultSetupLabel(index),
+      createdAt: current.createdAt || modifiedAt,
+      modifiedAt
+    };
+  });
+}
+
+function saveSetupChanges(setups, owned, message) {
+  if (!state.car) return;
+  const current = state.collection.cars[state.car.id] || {};
+  const modifiedAt = new Date().toISOString();
+  const normalized = normalizeCarSetups(setups, owned).map(setup => ({
+    ...setup,
+    createdAt: setup.createdAt || modifiedAt,
+    modifiedAt
+  }));
+  const hasOtherDetails = Boolean(current.intro || current.customName || current.nickname);
+
+  if (owned || normalized.length || hasOtherDetails) {
+    state.collection.cars[state.car.id] = {
+      ...current,
+      owned,
+      setups: normalized,
+      deleted: false,
+      modifiedAt
+    };
+    if (owned) {
+      state.collection.cars[state.car.id].ownedAt = current.ownedAt || modifiedAt;
+    }
+  } else {
+    state.collection.cars[state.car.id] = { owned: false, deleted: true, modifiedAt };
+  }
+
+  state.collection.updatedAt = modifiedAt;
+  saveCollectionToLocalStorage();
+  renderDetail(els.detailImage.currentSrc || els.detailImage.src);
+  setStatus(state.cloudAvailable ? `${message} 正在同步其他设备。` : message, "ok");
+  notifyParentCollectionSaved();
+}
+
+function createSetupId() {
+  if (globalThis.crypto?.randomUUID) return `setup-${globalThis.crypto.randomUUID()}`;
+  return `setup-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function getDefaultSetupLabel(index) {
+  const chineseNumbers = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+  return `车辆${chineseNumbers[index] || index + 1}`;
+}
+
 function saveIntro() {
   if (!state.car) return;
   const current = state.collection.cars[state.car.id] || {};
   const intro = els.introInput.value.trim();
   const editedName = els.carNameInput.value.trim();
   const customName = editedName && editedName !== getDefaultCarName(state.car) ? editedName : "";
+  const setups = normalizeCarSetups(readSetupInputs(), current.owned === true);
   const modifiedAt = new Date().toISOString();
-  if (intro || customName || current.owned) {
-    state.collection.cars[state.car.id] = { ...current, intro, customName, deleted: false, modifiedAt };
+  if (intro || customName || current.owned || setups.length) {
+    state.collection.cars[state.car.id] = { ...current, intro, customName, setups, deleted: false, modifiedAt };
     if (!state.collection.cars[state.car.id].owned) delete state.collection.cars[state.car.id].owned;
     if (!intro) delete state.collection.cars[state.car.id].intro;
     if (!customName) delete state.collection.cars[state.car.id].customName;
@@ -469,13 +621,7 @@ function saveIntro() {
   saveCollectionToLocalStorage();
   renderDetail(els.detailImage.src);
   setStatus(state.cloudAvailable ? "车辆详情已保存，正在同步其他设备。" : "车辆详情已保存。", "ok");
-  if (state.embedded && window.parent !== window) {
-    window.parent.postMessage({
-      type: "fh6:collection-saved",
-      carId: state.car.id,
-      collection: state.collection
-    }, window.location.origin);
-  }
+  notifyParentCollectionSaved();
   clearTimeout(state.saveFeedbackTimer);
   els.saveIntroBtn.textContent = "已保存";
   els.saveIntroBtn.classList.add("is-saved");
@@ -491,22 +637,29 @@ function toggleDetailOwned() {
   const owned = els.detailOwnedInput.checked;
   const modifiedAt = new Date().toISOString();
   if (owned) {
+    const setups = normalizeCarSetups(current.setups, true);
     state.collection.cars[state.car.id] = {
       ...current,
       owned: true,
+      setups,
       deleted: false,
-      ownedAt: modifiedAt,
+      ownedAt: current.ownedAt || modifiedAt,
       modifiedAt
     };
   } else {
-    state.collection.cars[state.car.id] = current.intro || current.customName || current.nickname
-      ? { ...current, owned: false, deleted: false, modifiedAt }
+    const setups = normalizeCarSetups(current.setups, false);
+    state.collection.cars[state.car.id] = current.intro || current.customName || current.nickname || setups.length
+      ? { ...current, owned: false, setups, deleted: false, modifiedAt }
       : { owned: false, deleted: true, modifiedAt };
   }
   state.collection.updatedAt = modifiedAt;
   saveCollectionToLocalStorage();
   renderDetail(els.detailImage.currentSrc || els.detailImage.src);
   setStatus(state.cloudAvailable ? "收藏状态已保存，正在同步其他设备。" : "收藏状态已保存。", "ok");
+  notifyParentCollectionSaved();
+}
+
+function notifyParentCollectionSaved() {
   if (state.embedded && window.parent !== window) {
     window.parent.postMessage({
       type: "fh6:collection-saved",
@@ -637,31 +790,33 @@ function createCollectionValue() {
   for (const [id, current] of Object.entries(state.collection.cars)) {
     const intro = cleanCsvText(current.intro);
     const customName = cleanCsvText(current.customName || current.nickname);
-    if (current.owned === true || intro || customName || current.deleted === true) {
+    const setups = normalizeCarSetups(current.setups, current.owned === true);
+    if (current.owned === true || intro || customName || setups.length || current.deleted === true) {
       cars[id] = {};
       if (current.owned === true) cars[id].owned = true;
       if (intro) cars[id].intro = intro;
       if (customName) cars[id].customName = customName;
+      if (setups.length) cars[id].setups = setups;
       if (current.deleted === true) cars[id].deleted = true;
       if (current.ownedAt) cars[id].ownedAt = current.ownedAt;
       if (current.modifiedAt) cars[id].modifiedAt = current.modifiedAt;
     }
   }
-  return { version: 1, updatedAt: state.collection.updatedAt || new Date().toISOString(), cars };
+  return { version: COLLECTION_SCHEMA_VERSION, updatedAt: state.collection.updatedAt || new Date().toISOString(), cars };
 }
 
 function createEmptyCollection() {
-  return { version: 1, updatedAt: null, cars: {} };
+  return { version: COLLECTION_SCHEMA_VERSION, updatedAt: null, cars: {} };
 }
 
 function normalizeCollection(value) {
   const collection = createEmptyCollection();
   if (!value || typeof value !== "object") return collection;
-  collection.version = Number(value.version) || 1;
+  collection.version = Math.max(COLLECTION_SCHEMA_VERSION, Number(value.version) || 1);
   collection.updatedAt = typeof value.updatedAt === "string" ? value.updatedAt : null;
   if (value.cars && typeof value.cars === "object") {
     for (const [id, car] of Object.entries(value.cars)) {
-      if (car === true) collection.cars[id] = { owned: true };
+      if (car === true) collection.cars[id] = { owned: true, setups: normalizeCarSetups([], true) };
       else if (car && typeof car === "object") {
         collection.cars[id] = {
           owned: car.owned === true,
@@ -671,12 +826,40 @@ function normalizeCollection(value) {
             : (typeof car.nickname === "string" ? car.nickname : ""),
           deleted: car.deleted === true,
           ownedAt: typeof car.ownedAt === "string" ? car.ownedAt : "",
-          modifiedAt: typeof car.modifiedAt === "string" ? car.modifiedAt : ""
+          modifiedAt: typeof car.modifiedAt === "string" ? car.modifiedAt : "",
+          setups: normalizeCarSetups(car.setups, car.owned === true)
         };
       }
     }
   }
   return collection;
+}
+
+function normalizeCarSetups(value, owned = false) {
+  const source = Array.isArray(value) ? value : [];
+  const usedIds = new Set();
+  const setups = source.map((item, index) => {
+    const setup = typeof item === "string" ? { label: item } : (item && typeof item === "object" ? item : {});
+    let id = cleanCsvText(setup.id) || `setup-${index + 1}`;
+    while (usedIds.has(id)) id = `${id}-${index + 1}`;
+    usedIds.add(id);
+    return {
+      id,
+      label: cleanCsvText(setup.label) || getDefaultSetupLabel(index),
+      createdAt: typeof setup.createdAt === "string" ? setup.createdAt : "",
+      modifiedAt: typeof setup.modifiedAt === "string" ? setup.modifiedAt : ""
+    };
+  });
+
+  if (owned && !setups.length) {
+    setups.push({
+      id: "setup-default",
+      label: getDefaultSetupLabel(0),
+      createdAt: "",
+      modifiedAt: ""
+    });
+  }
+  return setups;
 }
 
 function translateSource(source) {

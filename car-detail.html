@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>车辆详情</title>
     <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=20260722b">
+    <link rel="stylesheet" href="styles.css?v=20260803e">
   </head>
   <body>
     <div class="app-shell">
@@ -78,6 +78,15 @@
             </label>
           </section>
 
+          <section class="detail-setups-card ui-panel-soft">
+            <div class="detail-section-heading">
+              <h3>收藏车辆与调教</h3>
+              <button class="ui-button detail-setup-add" id="addSetupBtn" type="button">添加车辆</button>
+            </div>
+            <p class="detail-setup-hint">同一车型可添加多辆，标签可编辑，例如“车辆一：泥地”。</p>
+            <div class="detail-setup-list" id="setupList"></div>
+          </section>
+
           <section class="detail-intro-card ui-panel-soft">
             <div class="detail-section-heading">
               <h3>车辆介绍</h3>
@@ -96,6 +105,6 @@
 
     <script src="collection-sync.js"></script>
     <script src="site.js?v=20260718c"></script>
-    <script src="car-detail.js?v=20260722b"></script>
+    <script src="car-detail.js?v=20260726a"></script>
   </body>
 </html>

@@ -995,7 +995,8 @@ h2 {
   object-fit: cover;
 }
 
-.owned-flag {
+.owned-flag,
+.setup-card-label {
   position: absolute;
   top: 10px;
   left: 10px;
@@ -1006,6 +1007,14 @@ h2 {
   box-shadow: 0 5px 16px rgba(15, 80, 58, 0.18);
   font-size: 0.78rem;
   font-weight: 700;
+}
+
+.setup-card-label {
+  z-index: 3;
+  max-width: calc(100% - 70px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .vehicle-card.is-just-owned .owned-flag {
@@ -1602,6 +1611,84 @@ h2 {
   display: grid;
   gap: 10px;
   padding: 12px;
+}
+
+.detail-setups-card {
+  display: grid;
+  gap: 12px;
+  padding: 12px;
+}
+
+.detail-setup-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.detail-setup-list {
+  display: grid;
+  gap: 9px;
+}
+
+.detail-setup-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+}
+
+.detail-setup-index {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--fh-teal, #075f61);
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.detail-setup-field {
+  min-width: 0;
+}
+
+.detail-setup-field input {
+  min-height: 42px;
+}
+
+.detail-setup-add,
+.detail-setup-remove {
+  min-height: 38px;
+  padding: 7px 12px;
+}
+
+.detail-setup-add {
+  color: #07100c;
+  background: var(--fh-lime, #c9ff00);
+}
+
+.detail-setup-remove {
+  color: #ffffff;
+  background: #222825;
+}
+
+.detail-setup-remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.detail-setup-empty {
+  padding: 13px 14px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 5px;
+  color: var(--muted);
+  background: #f5f7f4;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.55;
 }
 
 .detail-seasonal-item {
@@ -2469,17 +2556,16 @@ body.has-global-navigation .detail-topbar {
   --progress-hidden: 100%;
   background: linear-gradient(
     90deg,
-    #3dbaea 0%,
-    #3dbaea 7%,
-    #f6bf31 15%,
-    #ff6533 27%,
-    #fc355a 39%,
-    #bd5ee4 52%,
-    #1567d6 66%,
-    #d21995 80%,
-    #161a1c 92%,
-    #161a1c 97%,
-    #3655cd 98.25%,
+    #7acb49 0%,
+    #7acb49 15%,
+    #2dcdf9 25%,
+    #2dcdf9 35%,
+    #d247ed 45%,
+    #d247ed 55%,
+    #fea71d 65%,
+    #fea71d 75%,
+    #3655cd 80%,
+    #3655cd 90%,
     #d122bd 100%
   );
   box-shadow: 0 1px 2px rgba(10, 40, 38, 0.18) inset;
@@ -3335,6 +3421,35 @@ body {
   font-weight: 900;
 }
 
+.list-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.collection-select-all-button {
+  min-height: 34px;
+  padding-inline: 12px;
+  color: var(--fh-ink);
+  border-color: var(--fh-lime);
+  background: var(--fh-lime);
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+
+.collection-select-all-button:hover:not(:disabled) {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: transparent;
+}
+
+.collection-select-all-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .vehicle-grid {
   gap: 12px;
 }
@@ -3915,22 +4030,43 @@ body {
   background: var(--fh-deep);
 }
 
-/* Large filter surfaces with hidden native scroll chrome. */
-html,
-body,
+/* Keep the page scrollbar visible; only filter/settings surfaces hide their own scroll chrome. */
 .make-list,
 .settings-panel {
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
 .make-list::-webkit-scrollbar,
 .settings-panel::-webkit-scrollbar {
   display: none;
   width: 0;
   height: 0;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 108, 80, 0.78) rgba(23, 108, 80, 0.12);
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: rgba(23, 108, 80, 0.12);
+}
+
+html::-webkit-scrollbar-thumb {
+  min-height: 42px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--fh-teal), var(--fh-deep)) padding-box;
+  background-clip: padding-box;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--fh-lime), var(--fh-deep)) padding-box;
 }
 
 .make-dialog {
@@ -5199,6 +5335,20 @@ body.is-embedded-tab {
   font-weight: 900;
 }
 
+.image-frame .setup-card-label {
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  padding: 6px 9px;
+  border: 1px solid rgba(27, 67, 0, 0.3);
+  border-radius: 4px;
+  color: #07100c;
+  background: var(--fh-lime, #c9ff00);
+  box-shadow: 0 7px 18px rgba(21, 49, 0, 0.22);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
 .image-owned-toggle {
   position: absolute;
   z-index: 3;
@@ -5554,10 +5704,27 @@ body.is-embedded-tab {
 .detail-info .detail-highlights .ui-metric,
 .detail-info .detail-list .ui-field,
 .detail-info .detail-name-card,
+.detail-info .detail-setups-card,
 .detail-info .detail-intro-card {
   color: #111412 !important;
   background: #ffffff !important;
   background-image: none !important;
+}
+
+@media (max-width: 620px) {
+  .detail-setup-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+  }
+
+  .detail-setup-index {
+    width: 30px;
+    height: 30px;
+  }
+
+  .detail-setup-remove {
+    grid-column: 2;
+    justify-self: end;
+  }
 }
 
 .detail-info .detail-highlights .ui-metric span,
