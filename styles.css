@@ -2556,17 +2556,16 @@ body.has-global-navigation .detail-topbar {
   --progress-hidden: 100%;
   background: linear-gradient(
     90deg,
-    #3dbaea 0%,
-    #3dbaea 7%,
-    #f6bf31 15%,
-    #ff6533 27%,
-    #fc355a 39%,
-    #bd5ee4 52%,
-    #1567d6 66%,
-    #d21995 80%,
-    #161a1c 92%,
-    #161a1c 97%,
-    #3655cd 98.25%,
+    #7acb49 0%,
+    #7acb49 15%,
+    #2dcdf9 25%,
+    #2dcdf9 35%,
+    #d247ed 45%,
+    #d247ed 55%,
+    #fea71d 65%,
+    #fea71d 75%,
+    #3655cd 80%,
+    #3655cd 90%,
     #d122bd 100%
   );
   box-shadow: 0 1px 2px rgba(10, 40, 38, 0.18) inset;
@@ -3422,6 +3421,35 @@ body {
   font-weight: 900;
 }
 
+.list-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.collection-select-all-button {
+  min-height: 34px;
+  padding-inline: 12px;
+  color: var(--fh-ink);
+  border-color: var(--fh-lime);
+  background: var(--fh-lime);
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+
+.collection-select-all-button:hover:not(:disabled) {
+  color: #ffffff;
+  border-color: #ffffff;
+  background: transparent;
+}
+
+.collection-select-all-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
 .vehicle-grid {
   gap: 12px;
 }
@@ -4002,47 +4030,43 @@ body {
   background: var(--fh-deep);
 }
 
-/* Keep the page and long filter lists visibly scrollable. */
-html,
-body,
+/* Keep the page scrollbar visible; only filter/settings surfaces hide their own scroll chrome. */
 .make-list,
 .settings-panel {
-  scrollbar-width: thin;
-  scrollbar-color: rgba(5, 7, 6, 0.45) transparent;
-  -ms-overflow-style: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
-html::-webkit-scrollbar,
-body::-webkit-scrollbar,
 .make-list::-webkit-scrollbar,
 .settings-panel::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(23, 108, 80, 0.78) rgba(23, 108, 80, 0.12);
+}
+
+html::-webkit-scrollbar {
   width: 10px;
-  height: 10px;
 }
 
-html::-webkit-scrollbar-track,
-body::-webkit-scrollbar-track,
-.make-list::-webkit-scrollbar-track,
-.settings-panel::-webkit-scrollbar-track {
-  background: transparent;
+html::-webkit-scrollbar-track {
+  background: rgba(23, 108, 80, 0.12);
 }
 
-html::-webkit-scrollbar-thumb,
-body::-webkit-scrollbar-thumb,
-.make-list::-webkit-scrollbar-thumb,
-.settings-panel::-webkit-scrollbar-thumb {
-  border: 3px solid transparent;
+html::-webkit-scrollbar-thumb {
+  min-height: 42px;
+  border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(5, 7, 6, 0.45);
-  background-clip: content-box;
+  background: linear-gradient(180deg, var(--fh-teal), var(--fh-deep)) padding-box;
+  background-clip: padding-box;
 }
 
-html::-webkit-scrollbar-thumb:hover,
-body::-webkit-scrollbar-thumb:hover,
-.make-list::-webkit-scrollbar-thumb:hover,
-.settings-panel::-webkit-scrollbar-thumb:hover {
-  background: rgba(5, 7, 6, 0.72);
-  background-clip: content-box;
+html::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, var(--fh-lime), var(--fh-deep)) padding-box;
 }
 
 .make-dialog {

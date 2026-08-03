@@ -3,7 +3,7 @@ const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const IMAGE_EXTENSIONS = ["jpg", "webp", "png"];
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260726a";
+const ASSET_VERSION = "20260803e";
 const COLLECTION_SCHEMA_VERSION = 2;
 const SORT_OPTIONS = [
   { value: "random", label: "随机排序" },
@@ -195,7 +195,6 @@ function cacheElements() {
   els.filterDialog = document.getElementById("filterDialog");
   els.filterDialogTitle = document.getElementById("filterDialogTitle");
   els.filterDialogHint = document.getElementById("filterDialogHint");
-  els.filterSelectAllBtn = document.getElementById("filterSelectAllBtn");
   els.filterList = document.getElementById("filterList");
   els.makeFilterBtn = document.getElementById("makeFilterBtn");
   els.makeFilterText = document.getElementById("makeFilterText");
@@ -204,6 +203,7 @@ function cacheElements() {
   els.makeList = document.getElementById("makeList");
   els.progressSummary = document.getElementById("progressSummary");
   els.progressFill = document.getElementById("progressFill");
+  els.selectAllOwnedBtn = document.getElementById("selectAllOwnedBtn");
   els.garageValueToast = document.getElementById("garageValueToast");
   els.garageValueToastAmount = document.getElementById("garageValueToastAmount");
   els.visibleCount = document.getElementById("visibleCount");
@@ -255,7 +255,6 @@ function bindEvents() {
     if (!button) return;
     setFilterValue(els.filterDialog.dataset.filterKey, button.dataset.filterValue);
   });
-  els.filterSelectAllBtn.addEventListener("click", selectAllFilterOptions);
   els.filterDialog.addEventListener("click", event => {
     if (event.target === els.filterDialog) closeFilterDialog();
   });
@@ -267,8 +266,8 @@ function bindEvents() {
     event.preventDefault();
     closeMakeDialog();
   });
+  els.selectAllOwnedBtn.addEventListener("click", toggleAllOwned);
   bindOptionRail(els.makeList);
-  bindOptionRail(els.filterList);
   els.carDetailCloseBtn.addEventListener("click", closeCarDetail);
   els.carDetailDialog.addEventListener("click", event => {
     if (event.target === els.carDetailDialog) closeCarDetail();
@@ -1464,7 +1463,6 @@ function closeFilterDialog() {
 function renderFilterOptions(key, value = state.filters[key]) {
   const config = getFilterConfig(key);
   const multiple = MULTI_FILTER_KEYS.has(key);
-  updateFilterSelectAllButton(key, value, config, multiple);
   if (multiple) {
     const selected = new Set(Array.isArray(value) ? value : []);
     els.filterList.innerHTML = [
@@ -1480,30 +1478,6 @@ function renderFilterOptions(key, value = state.filters[key]) {
   els.filterList.innerHTML = options.map(option => (
     renderFilterOption(option, option.value === (value || "__all"), false)
   )).join("");
-}
-
-function updateFilterSelectAllButton(key, value, config, multiple) {
-  if (!els.filterSelectAllBtn) return;
-  els.filterSelectAllBtn.hidden = !multiple;
-  if (!multiple) return;
-  const selected = new Set(Array.isArray(value) ? value : []);
-  const allSelected = config.options.length > 0 && selected.size === config.options.length;
-  els.filterSelectAllBtn.textContent = allSelected ? "已全选" : "全选";
-  els.filterSelectAllBtn.disabled = allSelected;
-  els.filterSelectAllBtn.setAttribute("aria-pressed", String(allSelected));
-}
-
-function selectAllFilterOptions() {
-  const key = els.filterDialog.dataset.filterKey;
-  const config = getFilterConfig(key);
-  if (!config || !MULTI_FILTER_KEYS.has(key)) return;
-  state.filterDialogTouched = true;
-  state.filterDialogSelection = config.options.map(option => option.value);
-  state.filters[key] = [...state.filterDialogSelection];
-  els.filterList.scrollTop = 0;
-  renderFilterButtons();
-  renderFilterOptions(key, state.filterDialogSelection);
-  render();
 }
 
 function renderFilterOption(option, selected, multiple) {
@@ -1568,10 +1542,21 @@ function render() {
 function renderSearchResults() {
   const cars = getVisibleCars();
   const cards = expandOwnedSetupCards(cars);
+  updateOwnedSelectAllButton(cars);
   els.visibleCount.textContent = cards.length === cars.length
     ? `${cars.length} 辆`
     : `${cars.length} 辆 · ${cards.length} 个调教`;
   renderCars(cards);
+}
+
+function updateOwnedSelectAllButton(cars = getVisibleCars()) {
+  const button = els.selectAllOwnedBtn;
+  if (!button) return;
+  const allOwned = cars.length > 0 && cars.every(car => isOwned(car.id));
+  button.disabled = cars.length === 0;
+  button.textContent = allOwned ? "取消全选" : "全选收藏";
+  button.setAttribute("aria-pressed", String(allOwned));
+  button.setAttribute("aria-label", allOwned ? "取消当前车辆的收藏" : "收藏当前显示的全部车辆");
 }
 
 function expandOwnedSetupCards(cars) {
@@ -1952,9 +1937,47 @@ function toggleOwned(carId, owned) {
   } else {
     renderStats();
     updateOwnedCard(carId, owned);
+    updateOwnedSelectAllButton();
   }
   if (owned) scheduleOwnedAnimationClear(carId);
 
+  setStatus(state.cloudAvailable ? "已保存，正在同步其他设备。" : "已自动保存到浏览器。", "ok");
+}
+
+function toggleAllOwned() {
+  const cars = getVisibleCars();
+  if (!cars.length) return;
+
+  const shouldOwn = !cars.every(car => isOwned(car.id));
+  const modifiedAt = new Date().toISOString();
+
+  cars.forEach(car => {
+    const current = state.collection.cars[car.id] || {};
+    if (shouldOwn) {
+      state.collection.cars[car.id] = {
+        ...current,
+        owned: true,
+        deleted: false,
+        ownedAt: current.ownedAt || modifiedAt,
+        modifiedAt,
+        setups: normalizeCarSetups(current.setups, true)
+      };
+      state.justOwnedIds.add(car.id);
+      return;
+    }
+
+    const setups = normalizeCarSetups(current.setups, false);
+    state.collection.cars[car.id] = current.intro || current.customName || current.nickname || setups.length
+      ? { ...current, owned: false, setups, deleted: false, modifiedAt }
+      : { owned: false, deleted: true, modifiedAt };
+    state.justOwnedIds.delete(car.id);
+    clearOwnedAnimationTimer(car.id);
+  });
+
+  state.collection.updatedAt = modifiedAt;
+  saveCollectionToLocalStorage();
+  render();
+  if (shouldOwn) cars.forEach(car => scheduleOwnedAnimationClear(car.id));
   setStatus(state.cloudAvailable ? "已保存，正在同步其他设备。" : "已自动保存到浏览器。", "ok");
 }
 
