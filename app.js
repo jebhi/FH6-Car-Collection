@@ -195,6 +195,7 @@ function cacheElements() {
   els.filterDialog = document.getElementById("filterDialog");
   els.filterDialogTitle = document.getElementById("filterDialogTitle");
   els.filterDialogHint = document.getElementById("filterDialogHint");
+  els.filterSelectAllBtn = document.getElementById("filterSelectAllBtn");
   els.filterList = document.getElementById("filterList");
   els.makeFilterBtn = document.getElementById("makeFilterBtn");
   els.makeFilterText = document.getElementById("makeFilterText");
@@ -254,6 +255,7 @@ function bindEvents() {
     if (!button) return;
     setFilterValue(els.filterDialog.dataset.filterKey, button.dataset.filterValue);
   });
+  els.filterSelectAllBtn.addEventListener("click", selectAllFilterOptions);
   els.filterDialog.addEventListener("click", event => {
     if (event.target === els.filterDialog) closeFilterDialog();
   });
@@ -1462,6 +1464,7 @@ function closeFilterDialog() {
 function renderFilterOptions(key, value = state.filters[key]) {
   const config = getFilterConfig(key);
   const multiple = MULTI_FILTER_KEYS.has(key);
+  updateFilterSelectAllButton(key, value, config, multiple);
   if (multiple) {
     const selected = new Set(Array.isArray(value) ? value : []);
     els.filterList.innerHTML = [
@@ -1477,6 +1480,30 @@ function renderFilterOptions(key, value = state.filters[key]) {
   els.filterList.innerHTML = options.map(option => (
     renderFilterOption(option, option.value === (value || "__all"), false)
   )).join("");
+}
+
+function updateFilterSelectAllButton(key, value, config, multiple) {
+  if (!els.filterSelectAllBtn) return;
+  els.filterSelectAllBtn.hidden = !multiple;
+  if (!multiple) return;
+  const selected = new Set(Array.isArray(value) ? value : []);
+  const allSelected = config.options.length > 0 && selected.size === config.options.length;
+  els.filterSelectAllBtn.textContent = allSelected ? "已全选" : "全选";
+  els.filterSelectAllBtn.disabled = allSelected;
+  els.filterSelectAllBtn.setAttribute("aria-pressed", String(allSelected));
+}
+
+function selectAllFilterOptions() {
+  const key = els.filterDialog.dataset.filterKey;
+  const config = getFilterConfig(key);
+  if (!config || !MULTI_FILTER_KEYS.has(key)) return;
+  state.filterDialogTouched = true;
+  state.filterDialogSelection = config.options.map(option => option.value);
+  state.filters[key] = [...state.filterDialogSelection];
+  els.filterList.scrollTop = 0;
+  renderFilterButtons();
+  renderFilterOptions(key, state.filterDialogSelection);
+  render();
 }
 
 function renderFilterOption(option, selected, multiple) {

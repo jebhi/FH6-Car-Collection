@@ -4002,22 +4002,47 @@ body {
   background: var(--fh-deep);
 }
 
-/* Large filter surfaces with hidden native scroll chrome. */
+/* Keep the page and long filter lists visibly scrollable. */
 html,
 body,
 .make-list,
 .settings-panel {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(5, 7, 6, 0.45) transparent;
+  -ms-overflow-style: auto;
 }
 
 html::-webkit-scrollbar,
 body::-webkit-scrollbar,
 .make-list::-webkit-scrollbar,
 .settings-panel::-webkit-scrollbar {
-  display: none;
-  width: 0;
-  height: 0;
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track,
+.make-list::-webkit-scrollbar-track,
+.settings-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb,
+.make-list::-webkit-scrollbar-thumb,
+.settings-panel::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(5, 7, 6, 0.45);
+  background-clip: content-box;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+body::-webkit-scrollbar-thumb:hover,
+.make-list::-webkit-scrollbar-thumb:hover,
+.settings-panel::-webkit-scrollbar-thumb:hover {
+  background: rgba(5, 7, 6, 0.72);
+  background-clip: content-box;
 }
 
 .make-dialog {
