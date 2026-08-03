@@ -79,7 +79,7 @@ namespace FH6CollectionLauncher
 
     internal static class ReleaseSources
     {
-        public const string CurrentVersion = "1.0.2";
+        public const string CurrentVersion = "1.0.3";
         public const string DefaultGitCodeReleaseUrl = "https://gitcode.com/giterman/FH6-Car-Collection/-/releases";
         public const string DefaultGitHubReleaseUrl = "https://github.com/jebhi/FH6-Car-Collection/releases/latest";
         public const string GitCodeLatestReleaseApiUrl = "https://api.gitcode.com/api/v5/repos/giterman/FH6-Car-Collection/releases/latest";
