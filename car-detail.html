@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>车辆详情</title>
     <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=20260803e">
+    <link rel="stylesheet" href="styles.css?v=20260813a">
   </head>
   <body>
     <div class="app-shell">
@@ -67,21 +67,13 @@
 
           <dl class="detail-list" id="detailList"></dl>
 
-          <section class="detail-name-card ui-panel-soft">
-            <div class="detail-section-heading">
-              <h3>车辆名称</h3>
-              <span>可编辑</span>
-            </div>
-            <label class="detail-text-field">
-              <span class="sr-only">车辆名称</span>
-              <input id="carNameInput" type="text" maxlength="100" placeholder="输入车辆名称">
-            </label>
-          </section>
-
           <section class="detail-setups-card ui-panel-soft">
             <div class="detail-section-heading">
               <h3>收藏车辆与调教</h3>
-              <button class="ui-button detail-setup-add" id="addSetupBtn" type="button">添加车辆</button>
+              <div class="detail-section-actions">
+                <button class="ui-button detail-setup-save" id="saveSetupBtn" type="button">保存标签</button>
+                <button class="ui-button detail-setup-add" id="addSetupBtn" type="button">添加车辆</button>
+              </div>
             </div>
             <p class="detail-setup-hint">同一车型可添加多辆，标签可编辑，例如“车辆一：泥地”。</p>
             <div class="detail-setup-list" id="setupList"></div>
@@ -105,6 +97,6 @@
 
     <script src="collection-sync.js"></script>
     <script src="site.js?v=20260718c"></script>
-    <script src="car-detail.js?v=20260726a"></script>
+    <script src="car-detail.js?v=20260813a"></script>
   </body>
 </html>

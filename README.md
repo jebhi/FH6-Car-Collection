@@ -1,14 +1,22 @@
 # FH6 汽车 Wiki 与收藏![[主页.png]]
 
+> 车辆清单规则：`Initial Drive` 后缀条目一律不加入车辆清单。
+
 一个面向《极限竞速：地平线 6》玩家的本地化网站，用于查询车辆资料、记录本地收藏进度。
 
 > 本项目与 Microsoft、Xbox、Playground Games 或 Turn 10 Studios 没有隶属、合作或授权关系。
+
+## 更新日志
+
+- 新增车辆：1968 Alfa Romeo Autodelta Tipo 33/2 Daytona、2024 Chevrolet Camaro ZL1、2018 Exomotive Exocet Sport V8 XP-5、1957 Ford Thunderbird、1970 Honda N600、1988 Mitsubishi Starion ESI-R、1983 Nissan Skyline 2000 Turbo RS、1987 Porsche 203 Porsche AG 961、1974 Toyota Celica GT
+- 优化了车辆标签
+- 增加可筛选重复项
 
 ## 功能
 
 - 查询车辆名称、车厂、车型、性能等级、驱动方式、获取途径与六维性能![车辆详情与六维性能](详细信息.png)
 - 按车厂、车型、稀有度、性能等级、国家、驱动方式和获取途径筛选![车辆筛选界面](筛选界面.png)
-- 在本地保存收藏状态、自定义车辆名称和车辆备注
+- 在本地保存收藏状态、调教标签和车辆备注
 - 展示收藏进度、仓库价值和车厂价值统计
 - 提供猜车和车厂知识游戏![猜车游戏界面](游戏界面.png)
 - 支持电脑与同一局域网内的移动设备共享收藏
@@ -122,5 +130,3 @@ powershell -ExecutionPolicy Bypass -File scripts\build-single-file-launcher.ps1
 ## 反馈
 
 欢迎通过 [GitHub Issues](https://github.com/jebhi/FH6-Car-Collection/issues) 提交问题或建议，也可以在[小黑盒](https://www.xiaoheihe.cn/bbs/user_profile_share?user_id=63246a07f347&h_src=heyboxapp)联系作者。
-
-

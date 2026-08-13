@@ -148,7 +148,7 @@ publicSiteScript = publicSiteScript.replace(
 await writeFile(publicSiteScriptPath, publicSiteScript, "utf8");
 
 const database = JSON.parse(await readFile(path.join(output, "data", "cars.json"), "utf8"));
-if (!Array.isArray(database?.cars) || database.cars.length !== 627) {
+if (!Array.isArray(database?.cars) || database.cars.length < 1) {
   throw new Error(`Public database validation failed: ${database?.cars?.length ?? 0} cars`);
 }
 

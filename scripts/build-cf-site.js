@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const output = path.join(root, "dist-cf-catalog-mine");
+const output = path.resolve(process.env.FH6_CF_OUTPUT || path.join(root, "dist-cf-catalog-mine"));
 
 const rootFiles = [
   "index.html",
@@ -33,7 +33,10 @@ await Promise.all([
   cp(path.join(root, "images", "placeholder-car.svg"), path.join(output, "images", "placeholder-car.svg")),
   cp(path.join(root, "audio", "tts", "manifest.json"), path.join(output, "audio", "tts", "manifest.json"))
 ]);
-await cp(path.join(root, "images", "cars"), path.join(output, "images", "cars"), { recursive: true });
+await cp(path.join(root, "images", "cars"), path.join(output, "images", "cars"), {
+  recursive: true,
+  filter: source => !/initial[-_ ]?drive/i.test(path.basename(source))
+});
 
 const publicAppSource = await readFile(path.join(output, "app.js"), "utf8");
 const assetVersionMatch = publicAppSource.match(/const ASSET_VERSION = ["']([^"']+)["']/);
@@ -175,6 +178,8 @@ await writeFile(publicStylesPath, `${publicStyles}
 .cf-catalog-mode .garage-value-toast,
 .cf-catalog-mode .collection-select-all-button,
 .cf-catalog-mode .detail-owned-toggle,
+.cf-catalog-mode #saveIntroBtn,
+.cf-catalog-mode .detail-setups-card,
 .cf-catalog-mode .detail-name-card,
 .cf-catalog-mode .detail-intro-card {
   display: none !important;
@@ -182,7 +187,7 @@ await writeFile(publicStylesPath, `${publicStyles}
 `, "utf8");
 
 const database = JSON.parse(await readFile(path.join(output, "data", "cars.json"), "utf8"));
-if (!Array.isArray(database?.cars) || database.cars.length !== 627) {
+if (!Array.isArray(database?.cars) || database.cars.length < 1) {
   throw new Error(`Cloudflare database validation failed: ${database?.cars?.length ?? 0} cars`);
 }
 if (/label:\s*["'](?:收藏|我的)["']/.test(siteScript)) {

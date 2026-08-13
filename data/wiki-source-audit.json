@@ -1,22 +1,59 @@
 {
   "source": "https://forza.fandom.com/wiki/Forza_Horizon_6/Cars",
-  "syncedAt": "2026-07-24T12:18:30.869Z",
-  "wikiCars": 627,
-  "databaseCars": 627,
-  "matched": 627,
+  "syncedAt": "2026-08-12T14:29:49.135Z",
+  "wikiCars": 636,
+  "databaseCars": 636,
+  "matched": 636,
   "changed": 50,
-  "addedVehicles": [],
+  "addedVehicles": [
+    {
+      "id": "1968-alfa-romeo-autodelta-tipo-33-2-daytona",
+      "carName": "1968 Alfa Romeo Autodelta Tipo 33/2 Daytona"
+    },
+    {
+      "id": "2024-chevrolet-camaro-zl1",
+      "carName": "2024 Chevrolet Camaro ZL1"
+    },
+    {
+      "id": "2018-exomotive-exocet-sport-v8-xp-5",
+      "carName": "2018 Exomotive Exocet Sport V8 XP-5"
+    },
+    {
+      "id": "1957-ford-thunderbird",
+      "carName": "1957 Ford Thunderbird"
+    },
+    {
+      "id": "1970-honda-n600",
+      "carName": "1970 Honda N600"
+    },
+    {
+      "id": "1988-mitsubishi-starion-esi-r",
+      "carName": "1988 Mitsubishi Starion ESI-R"
+    },
+    {
+      "id": "1983-nissan-skyline-2000-turbo-rs",
+      "carName": "1983 Nissan Skyline 2000 Turbo RS"
+    },
+    {
+      "id": "1987-porsche-203-porsche-ag-961",
+      "carName": "1987 Porsche 203 Porsche AG 961"
+    },
+    {
+      "id": "1974-toyota-celica-gt",
+      "carName": "1974 Toyota Celica GT"
+    }
+  ],
   "unmatchedReference": [],
   "unmatchedWiki": [],
   "changes": [
     {
       "id": "2016-abarth-695-biposto",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
       "id": "2021-aston-martin-dbx",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
@@ -31,7 +68,7 @@
     },
     {
       "id": "1969-datsun-2000-roadster",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -46,7 +83,7 @@
     },
     {
       "id": "2022-ferrari-296-gtb",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Series reward (160 points)",
       "after": "Hard to Find"
     },
     {
@@ -56,7 +93,7 @@
     },
     {
       "id": "2020-ferrari-roma",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Winter (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -81,7 +118,7 @@
     },
     {
       "id": "2020-lamborghini-huracan-evo",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Autumn (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -91,7 +128,7 @@
     },
     {
       "id": "2023-lotus-emira",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -106,7 +143,7 @@
     },
     {
       "id": "2004-maserati-mc12",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Summer (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -121,7 +158,7 @@
     },
     {
       "id": "2021-mclaren-sabre",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer",
       "after": "Hard to Find"
     },
     {
@@ -136,7 +173,7 @@
     },
     {
       "id": "2021-mini-john-cooper-works-gp",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Spring",
       "after": "Hard to Find"
     },
     {
@@ -151,7 +188,7 @@
     },
     {
       "id": "1987-nissan-be-1",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
@@ -161,7 +198,7 @@
     },
     {
       "id": "2021-pagani-huayra-r",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Spring (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -171,7 +208,7 @@
     },
     {
       "id": "1967-renault-8-gordini",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -211,7 +248,7 @@
     },
     {
       "id": "1989-toyota-mr2-sc",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer",
       "after": "Hard to Find"
     },
     {

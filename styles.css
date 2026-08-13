@@ -1607,12 +1607,6 @@ h2 {
   padding: 12px;
 }
 
-.detail-name-card {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-}
-
 .detail-setups-card {
   display: grid;
   gap: 12px;
@@ -1660,6 +1654,7 @@ h2 {
 }
 
 .detail-setup-add,
+.detail-setup-save,
 .detail-setup-remove {
   min-height: 38px;
   padding: 7px 12px;
@@ -1668,6 +1663,19 @@ h2 {
 .detail-setup-add {
   color: #07100c;
   background: var(--fh-lime, #c9ff00);
+}
+
+.detail-setup-save {
+  color: #07100c;
+  background: #ffffff;
+}
+
+.detail-section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .detail-setup-remove {
@@ -4955,6 +4963,10 @@ body.is-embedded-tab {
   background: #ffffff;
 }
 
+.filter-option-check.is-hidden {
+  display: none;
+}
+
 .filter-option-check svg {
   width: 18px;
   height: 18px;
@@ -5703,7 +5715,6 @@ body.is-embedded-tab {
 /* Detail information below the six-dimension panel uses one quiet solid surface. */
 .detail-info .detail-highlights .ui-metric,
 .detail-info .detail-list .ui-field,
-.detail-info .detail-name-card,
 .detail-info .detail-setups-card,
 .detail-info .detail-intro-card {
   color: #111412 !important;

@@ -51,6 +51,11 @@ namespace FH6CollectionSingleFile
                 startInfo.EnvironmentVariables["FH6_COLLECTION_PATH"] = Path.Combine(
                     AppDomain.CurrentDomain.BaseDirectory,
                     "portable-collection.json");
+                string outerExecutable = GetCurrentExecutablePath();
+                if (!string.IsNullOrWhiteSpace(outerExecutable))
+                {
+                    startInfo.EnvironmentVariables["FH6_OUTER_EXE_PATH"] = outerExecutable;
+                }
 
                 Process launcher = Process.Start(startInfo);
                 if (launcher == null) throw new InvalidOperationException("无法启动内置 FH6 启动器。");
@@ -130,6 +135,23 @@ namespace FH6CollectionSingleFile
             string[] quoted = new string[args.Length];
             for (int index = 0; index < args.Length; index++) quoted[index] = QuoteArgument(args[index]);
             return string.Join(" ", quoted);
+        }
+
+        private static string GetCurrentExecutablePath()
+        {
+            try
+            {
+                Process process = Process.GetCurrentProcess();
+                using (process)
+                {
+                    string path = process.MainModule == null ? null : process.MainModule.FileName;
+                    return string.IsNullOrWhiteSpace(path) ? null : Path.GetFullPath(path);
+                }
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private static string QuoteArgument(string value)

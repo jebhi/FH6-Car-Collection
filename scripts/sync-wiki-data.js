@@ -5,6 +5,7 @@ import { getCarIndex, projectRoot, readCarDatabase, writeCarDatabase } from "./c
 const auditFile = path.join(projectRoot, "data", "wiki-source-audit.json");
 const wikiApi = "https://forza.fandom.com/api.php?action=parse&page=Forza_Horizon_6%2FCars&prop=wikitext&format=json&formatversion=2&origin=*";
 const wikiUrl = "https://forza.fandom.com/wiki/Forza_Horizon_6/Cars";
+// 车辆清单规则：Initial Drive 后缀条目一律不加入车辆清单。
 const excludedWikiIds = new Set([
   "2024-nissan-gt-r-nismo-initial-drive",
   "1995-porsche-911-gt2-initial-drive",
@@ -288,7 +289,9 @@ function parseWikiCars(wikitext) {
     };
     cars.set(car.id, car);
   }
-  return [...cars.values()].filter(car => !excludedWikiIds.has(car.id));
+  return [...cars.values()].filter(car => (
+    !excludedWikiIds.has(car.id) && !/\(\s*initial\s*drive\s*\)$/i.test(car.variantName)
+  ));
 }
 
 function normalizeName(value) {

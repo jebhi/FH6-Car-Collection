@@ -2,7 +2,7 @@ const CAR_DATABASE_FILE = "./data/cars.json";
 const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260726a";
+const ASSET_VERSION = "20260813a";
 const COLLECTION_SCHEMA_VERSION = 2;
 
 const CAR_TYPE_TRANSLATIONS = {
@@ -86,7 +86,8 @@ const state = {
   cloudAvailable: false,
   radarResizeObserver: null,
   seasonalSourceTrigger: null,
-  seasonalTooltipRaf: 0
+  seasonalTooltipRaf: 0,
+  setupLabelsDirty: false
 };
 
 const els = {};
@@ -144,10 +145,10 @@ function cacheElements() {
   els.performanceRadar = document.getElementById("performanceRadar");
   els.performanceValues = document.getElementById("performanceValues");
   els.introInput = document.getElementById("introInput");
-  els.carNameInput = document.getElementById("carNameInput");
   els.introCount = document.getElementById("introCount");
   els.setupList = document.getElementById("setupList");
   els.addSetupBtn = document.getElementById("addSetupBtn");
+  els.saveSetupBtn = document.getElementById("saveSetupBtn");
   els.saveIntroBtn = document.getElementById("saveIntroBtn");
   els.detailBackBtn = document.getElementById("detailBackBtn");
   els.seasonalSourceTooltip = document.createElement("div");
@@ -164,7 +165,8 @@ function bindEvents() {
   els.detailOwnedInput.addEventListener("change", toggleDetailOwned);
   els.introInput.addEventListener("input", updateIntroCount);
   els.addSetupBtn.addEventListener("click", addSetup);
-  els.setupList.addEventListener("change", handleSetupLabelChange);
+  els.saveSetupBtn.addEventListener("click", saveSetupLabels);
+  els.setupList.addEventListener("input", handleSetupLabelInput);
   els.setupList.addEventListener("click", handleSetupListClick);
   els.detailList.addEventListener("pointerover", handleSeasonalSourcePointerOver);
   els.detailList.addEventListener("pointerout", handleSeasonalSourcePointerOut);
@@ -199,18 +201,18 @@ function bindEvents() {
 
 function renderDetail(imageUrl) {
   hideSeasonalSourceTooltip();
+  state.setupLabelsDirty = false;
+  els.saveSetupBtn?.classList.remove("is-dirty");
   const car = state.car;
   const saved = state.collection.cars[car.id] || {};
-  const customName = cleanCsvText(saved.customName);
   const defaultName = getDefaultCarName(car);
-  const displayName = customName || defaultName;
+  const displayName = defaultName;
   document.title = `${displayYear(car.year)} ${formatMakeDisplay(car.make)} ${displayName}`.replace(/\s+/g, " ").trim();
   els.detailTitle.textContent = displayName;
   els.detailImage.src = imageUrl || PLACEHOLDER_IMAGE;
   els.detailImage.alt = `${displayYear(car.year)} ${car.vehicle}`;
   els.detailYear.textContent = displayYear(car.year);
   els.detailName.textContent = displayName;
-  els.carNameInput.value = customName || defaultName;
   els.introInput.value = saved.intro || "";
   updateIntroCount();
   els.detailOwnedInput.checked = saved.owned === true;
@@ -517,13 +519,16 @@ function addSetup() {
   });
 }
 
-function handleSetupLabelChange(event) {
+function handleSetupLabelInput(event) {
   const input = event.target.closest("[data-setup-label]");
   if (!input || !state.car) return;
-  const row = input.closest("[data-setup-id]");
-  const rows = [...els.setupList.querySelectorAll("[data-setup-id]")];
-  const index = Math.max(0, rows.indexOf(row));
-  input.value = cleanCsvText(input.value) || getDefaultSetupLabel(index);
+  state.setupLabelsDirty = true;
+  els.saveSetupBtn.classList.add("is-dirty");
+  setStatus("调教标签已修改，请点击“保存标签”。", "warn");
+}
+
+function saveSetupLabels() {
+  if (!state.car) return;
   const current = state.collection.cars[state.car.id] || {};
   saveSetupChanges(readSetupInputs(), current.owned === true, "调教标签已保存。");
 }
@@ -566,7 +571,7 @@ function saveSetupChanges(setups, owned, message) {
     createdAt: setup.createdAt || modifiedAt,
     modifiedAt
   }));
-  const hasOtherDetails = Boolean(current.intro || current.customName || current.nickname);
+  const hasOtherDetails = Boolean(current.intro);
 
   if (owned || normalized.length || hasOtherDetails) {
     state.collection.cars[state.car.id] = {
@@ -584,6 +589,7 @@ function saveSetupChanges(setups, owned, message) {
   }
 
   state.collection.updatedAt = modifiedAt;
+  state.setupLabelsDirty = false;
   saveCollectionToLocalStorage();
   renderDetail(els.detailImage.currentSrc || els.detailImage.src);
   setStatus(state.cloudAvailable ? `${message} 正在同步其他设备。` : message, "ok");
@@ -604,16 +610,12 @@ function saveIntro() {
   if (!state.car) return;
   const current = state.collection.cars[state.car.id] || {};
   const intro = els.introInput.value.trim();
-  const editedName = els.carNameInput.value.trim();
-  const customName = editedName && editedName !== getDefaultCarName(state.car) ? editedName : "";
   const setups = normalizeCarSetups(readSetupInputs(), current.owned === true);
   const modifiedAt = new Date().toISOString();
-  if (intro || customName || current.owned || setups.length) {
-    state.collection.cars[state.car.id] = { ...current, intro, customName, setups, deleted: false, modifiedAt };
+  if (intro || current.owned || setups.length) {
+    state.collection.cars[state.car.id] = { ...current, intro, setups, deleted: false, modifiedAt };
     if (!state.collection.cars[state.car.id].owned) delete state.collection.cars[state.car.id].owned;
     if (!intro) delete state.collection.cars[state.car.id].intro;
-    if (!customName) delete state.collection.cars[state.car.id].customName;
-    delete state.collection.cars[state.car.id].nickname;
   } else {
     state.collection.cars[state.car.id] = { owned: false, deleted: true, modifiedAt };
   }
@@ -648,7 +650,7 @@ function toggleDetailOwned() {
     };
   } else {
     const setups = normalizeCarSetups(current.setups, false);
-    state.collection.cars[state.car.id] = current.intro || current.customName || current.nickname || setups.length
+    state.collection.cars[state.car.id] = current.intro || setups.length
       ? { ...current, owned: false, setups, deleted: false, modifiedAt }
       : { owned: false, deleted: true, modifiedAt };
   }
@@ -789,13 +791,11 @@ function createCollectionValue() {
   const cars = {};
   for (const [id, current] of Object.entries(state.collection.cars)) {
     const intro = cleanCsvText(current.intro);
-    const customName = cleanCsvText(current.customName || current.nickname);
     const setups = normalizeCarSetups(current.setups, current.owned === true);
-    if (current.owned === true || intro || customName || setups.length || current.deleted === true) {
+    if (current.owned === true || intro || setups.length || current.deleted === true) {
       cars[id] = {};
       if (current.owned === true) cars[id].owned = true;
       if (intro) cars[id].intro = intro;
-      if (customName) cars[id].customName = customName;
       if (setups.length) cars[id].setups = setups;
       if (current.deleted === true) cars[id].deleted = true;
       if (current.ownedAt) cars[id].ownedAt = current.ownedAt;
@@ -821,9 +821,6 @@ function normalizeCollection(value) {
         collection.cars[id] = {
           owned: car.owned === true,
           intro: typeof car.intro === "string" ? car.intro : "",
-          customName: typeof car.customName === "string"
-            ? car.customName
-            : (typeof car.nickname === "string" ? car.nickname : ""),
           deleted: car.deleted === true,
           ownedAt: typeof car.ownedAt === "string" ? car.ownedAt : "",
           modifiedAt: typeof car.modifiedAt === "string" ? car.modifiedAt : "",
