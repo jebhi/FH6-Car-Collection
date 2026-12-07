@@ -8,9 +8,13 @@
   },
   "scripts": {
     "build": "node scripts/build-site.js",
-    "build:public": "node scripts/build-public-site.js"
+    "build:cf": "node scripts/build-site.js",
+    "build:public": "node scripts/build-site.js",
+    "deploy:cf": "npm run deploy",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev --local"
   },
   "devDependencies": {
-    "playwright-core": "1.61.1"
+    "wrangler": "4.171.0"
   }
 }

@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { getCarIndex, projectRoot, readCarDatabase, writeCarDatabase } from "./car-database.js";
 
 const auditFile = path.join(projectRoot, "data", "wiki-source-audit.json");
 const wikiApi = "https://forza.fandom.com/api.php?action=parse&page=Forza_Horizon_6%2FCars&prop=wikitext&format=json&formatversion=2&origin=*";
 const wikiUrl = "https://forza.fandom.com/wiki/Forza_Horizon_6/Cars";
+// 车辆清单规则：Initial Drive 后缀条目一律不加入车辆清单。
 const excludedWikiIds = new Set([
   "2024-nissan-gt-r-nismo-initial-drive",
   "1995-porsche-911-gt2-initial-drive",
@@ -249,7 +251,7 @@ function decodeUnlock(code, named) {
   return "Unknown unlock requirements";
 }
 
-function parseWikiCars(wikitext) {
+export function parseWikiCars(wikitext) {
   const cars = new Map();
   const pattern = /\{\{CarListStatsFH6\|([^\n]+?)\}\}/g;
   for (const match of wikitext.matchAll(pattern)) {
@@ -288,7 +290,9 @@ function parseWikiCars(wikitext) {
     };
     cars.set(car.id, car);
   }
-  return [...cars.values()].filter(car => !excludedWikiIds.has(car.id));
+  return [...cars.values()].filter(car => (
+    !excludedWikiIds.has(car.id) && !/\(\s*initial\s*drive\s*\)$/i.test(car.variantName)
+  ));
 }
 
 function normalizeName(value) {
@@ -459,8 +463,10 @@ async function applyCuratedOnly() {
   console.log(JSON.stringify({ databaseCars: database.cars.length, changed }, null, 2));
 }
 
-const command = process.argv.includes("--apply-curated-only") ? applyCuratedOnly : main;
-command().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  const command = process.argv.includes("--apply-curated-only") ? applyCuratedOnly : main;
+  command().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}

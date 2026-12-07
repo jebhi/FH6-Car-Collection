@@ -718,6 +718,30 @@ h2 {
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease, transform 120ms var(--ease-out);
 }
 
+.native-picker-wrap {
+  position: relative;
+  display: block;
+}
+
+/* Transparent native <select> over the picker button on phones, so the
+   system menu opens on tap (see setupNativePickers in app.js). */
+.native-picker-select {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .native-picker-select {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    font-size: 16px;
+    cursor: pointer;
+  }
+}
+
 .make-picker-button::after,
 .filter-picker-button::after {
   content: "";
@@ -1607,12 +1631,6 @@ h2 {
   padding: 12px;
 }
 
-.detail-name-card {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-}
-
 .detail-setups-card {
   display: grid;
   gap: 12px;
@@ -1660,6 +1678,7 @@ h2 {
 }
 
 .detail-setup-add,
+.detail-setup-save,
 .detail-setup-remove {
   min-height: 38px;
   padding: 7px 12px;
@@ -1668,6 +1687,19 @@ h2 {
 .detail-setup-add {
   color: #07100c;
   background: var(--fh-lime, #c9ff00);
+}
+
+.detail-setup-save {
+  color: #07100c;
+  background: #ffffff;
+}
+
+.detail-section-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .detail-setup-remove {
@@ -4955,6 +4987,10 @@ body.is-embedded-tab {
   background: #ffffff;
 }
 
+.filter-option-check.is-hidden {
+  display: none;
+}
+
 .filter-option-check svg {
   width: 18px;
   height: 18px;
@@ -5703,7 +5739,6 @@ body.is-embedded-tab {
 /* Detail information below the six-dimension panel uses one quiet solid surface. */
 .detail-info .detail-highlights .ui-metric,
 .detail-info .detail-list .ui-field,
-.detail-info .detail-name-card,
 .detail-info .detail-setups-card,
 .detail-info .detail-intro-card {
   color: #111412 !important;
@@ -5736,5 +5771,256 @@ body.is-embedded-tab {
   .seasonal-source-tooltip {
     transform: none;
     transition: opacity 120ms ease;
+  }
+}
+
+/* Car detail, wiki-style layout: image + radar card, centered title block,
+   then a two-column label/value table with alternating row tints. */
+.vehicle-detail-page {
+  color: #5c656b;
+  background: #ffffff;
+}
+
+.vehicle-detail-page .app-shell {
+  width: min(900px, 100%);
+}
+
+.vehicle-detail-page .detail-topbar {
+  border-bottom: 1px solid #e2e6eb;
+  border-radius: 0;
+  color: #4f5960;
+  background: #ffffff;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .detail-title-block h1 {
+  color: inherit;
+}
+
+.vehicle-detail-page .detail-topbar .ui-button {
+  color: #4f5960;
+  border-color: #dce3eb;
+  background: #f1f7ff;
+  box-shadow: none;
+}
+
+.vehicle-detail-page .detail-status.is-ok {
+  display: none;
+}
+
+.vehicle-detail-page .detail-status[hidden] {
+  display: none;
+}
+
+body.vehicle-detail-page.is-embedded .app-shell {
+  width: 100%;
+  padding-top: 0;
+}
+
+.detail-page.detail-wiki {
+  display: block;
+  width: min(820px, 100%);
+  margin: 0 auto;
+  padding: 12px 10px 24px;
+  box-sizing: border-box;
+}
+
+.wiki-hero,
+.wiki-title,
+.wiki-table {
+  border: 1px solid #dfe5ec;
+  color: #5c656b;
+}
+
+.wiki-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 0;
+  padding: 8px 6px;
+  border-radius: 6px 6px 0 0;
+  background: #f5f5f5;
+}
+
+.detail-wiki .wiki-image {
+  position: static;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.detail-wiki .wiki-image::after {
+  display: none;
+}
+
+/* Collected toggle pinned to the card's top-left, clear of the car photo. */
+.detail-wiki .detail-owned-toggle {
+  top: 8px;
+  right: auto;
+  left: 8px;
+  width: 32px;
+  height: 32px;
+  box-shadow: 0 3px 10px rgba(5, 7, 6, 0.18);
+}
+
+.detail-wiki .wiki-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: transparent;
+}
+
+.wiki-radar canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.wiki-radar {
+  min-width: 0;
+}
+
+.wiki-title {
+  padding: 10px 12px 12px;
+  border-top: 0;
+  text-align: center;
+  background: #f0f7ff;
+}
+
+.wiki-title p {
+  margin: 0;
+  font-size: clamp(1.4rem, 5.7vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wiki-title h2 {
+  margin: 4px 0 0;
+  font-size: clamp(1.55rem, 6.5vw, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.wiki-title-year {
+  font-weight: inherit;
+}
+
+.wiki-table {
+  margin: 0;
+  border-top: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.wiki-row {
+  display: grid;
+  grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+  border-top: 1px solid #dfe5ec;
+}
+
+.wiki-row:first-child {
+  border-top: 0;
+}
+
+.wiki-row dt,
+.wiki-row dd {
+  margin: 0;
+  padding: 7px 10px;
+  font-size: clamp(0.875rem, 2.9vw, 1.125rem);
+  line-height: 1.5;
+}
+
+.wiki-row dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid #dfe5ec;
+  font-weight: 700;
+  text-align: center;
+  color: #5c656b;
+  background: #d8e8fc;
+}
+
+.wiki-row dd {
+  min-width: 0;
+  color: #5c656b;
+  background: #f5f7ff;
+  overflow-wrap: anywhere;
+}
+
+.wiki-row:nth-child(even) dt {
+  background: #f0ffff;
+}
+
+.wiki-row:nth-child(even) dd {
+  background: #e0fbfd;
+}
+
+.wiki-pi {
+  color: #a64bd1;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.wiki-source,
+.wiki-season {
+  margin: 0;
+}
+
+.wiki-source + .wiki-source,
+.wiki-season + .wiki-season {
+  margin-top: 8px;
+}
+
+.wiki-note {
+  margin: 0 0 18px;
+  padding: 8px 10px;
+  border: 1px solid #dfe5ec;
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+  color: #717a81;
+  background: #f0f7ff;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+.wiki-editor > summary {
+  padding: 12px 0;
+  color: #5c656b;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.detail-wiki .wiki-extras {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .detail-page.detail-wiki {
+    padding: 10px 10px 20px;
+  }
+
+  .wiki-hero {
+    padding: 6px;
+  }
+
+  .wiki-row dt,
+  .wiki-row dd {
+    padding: 6px 8px;
   }
 }

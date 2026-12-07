@@ -1,15 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
-import { chromium } from "playwright-core";
+import { createRequire } from "node:module";
 import { readCarDatabase } from "./car-database.js";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("C:/Users/john/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/.pnpm/playwright-core@1.61.1/node_modules/playwright-core");
 
 const OUT_DIR = path.join("images", "cars");
 const MANIFEST_FILE = path.join(OUT_DIR, "manifest.json");
 const BASE_URL = "https://www.forzafire.com/images/base/cars";
 const HOME_URL = "https://www.forzafire.com/";
-const CHROME_PATH = process.env.CHROME_PATH || (
-  process.platform === "win32" ? "C:/Program Files/Google/Chrome/Application/chrome.exe" : ""
-);
+const CHROME_PATH = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const DELAY_MS = 2400;
 const BATCH_SIZE = 25;
 const BATCH_SLEEP_MS = 45000;
@@ -50,7 +51,7 @@ async function main() {
 
   const browser = await chromium.launch({
     headless: true,
-    ...(CHROME_PATH ? { executablePath: CHROME_PATH } : {})
+    executablePath: CHROME_PATH
   });
   const page = await browser.newPage({
     viewport: { width: 1200, height: 800 },

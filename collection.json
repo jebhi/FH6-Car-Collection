@@ -1,5 +1,1450 @@
 {
   "version": 2,
-  "updatedAt": null,
-  "cars": {}
+  "updatedAt": "2026-11-01T14:18:06.309Z",
+  "cars": {
+    "1953-chevrolet-corvette": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1955-chevrolet-150-utility-sedan": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1955-mercedes-benz-300-slr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1957-bmw-isetta-300-export": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1957-chevrolet-bel-air": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1962-ferrari-250-gt-berlinetta-lusso": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1962-lincoln-continental": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1962-peel-p50": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1962-peel-p50-trolli-edition": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-19T13:44:02.398Z"
+    },
+    "1963-volkswagen-type-2-de-luxe": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1964-aston-martin-db5": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1965-austin-healey-3000-mkiii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1965-shelby-cobra-427-s-c": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1965-toyota-sports-800-fanta-edition": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-19T13:44:03.102Z"
+    },
+    "1967-ferrari-24-ferrari-spa-330-p4": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-18T14:01:28.248Z",
+      "modifiedAt": "2026-07-18T14:01:28.248Z"
+    },
+    "1967-ferrari-275-gtb4-spider": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1967-renault-8-gordini": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1968-alfa-romeo-autodelta-tipo-33-2-daytona": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1968-dodge-dart-hemi-super-stock": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-chevrolet-nova-super-sport-396": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-datsun-2000-roadster": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-dodge-charger-daytona-hemi": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-dodge-charger-r-t": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-ferrari-dino-246-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-nissan-fairlady-z-432": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-toyota-2000gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1969-volkswagen-class-5-1600-baja-bug": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-chevrolet-corvette-zr-1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-dodge-coronet-super-bee": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-gmc-jimmy": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-honda-n600": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-honda-s800": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1970-porsche-3-917-lh": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1971-nissan-skyline-2000gt-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1971-plymouth-cuda-426-hemi": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-chevrolet-k-10-custom": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-datsun-269-attacking-the-clock-racing-240z-all-carbon-hillclimb-beast": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-honda-z-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-mazda-cosmo-110s-series-ii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-nissan-patrol": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1972-reliant-supervan-iii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1973-bmw-2002-turbo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1973-ford-xb-falcon-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1973-mazda-rx-3": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1974-lancia-stratos-hf-stradale": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1974-mazda-123-mad-mike-808-wagon-fursty": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1974-toyota-celica-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1974-toyota-corolla-sr5": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1977-holden-torana-a9x": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1977-pontiac-firebird-trans-am": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1980-subaru-brat-gl": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1981-bmw-m1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1982-lancia-037-stradale": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1982-porsche-911-turbo-3-3": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1983-nissan-11-tomica-skyline-turbo-super-silhouette": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1983-nissan-skyline-2000-turbo-rs": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1983-volkswagen-golf-gti": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1984-honda-city-e-ii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1984-peugeot-205-turbo-16": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1985-ford-rs200-evolution": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1985-mazda-rx-7-gsl-se": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1985-nissan-safari-turbo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1986-ford-f-150-xlt-lariat": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1986-honda-civic-si": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1986-lancia-delta-s4": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1986-mg-metro-6r4": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1987-ferrari-f40": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1987-ford-sierra-cosworth-rs500": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1987-nissan-skyline-gts-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1987-pontiac-firebird-trans-am-gta": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1987-porsche-959": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1988-mitsubishi-starion-esi-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1989-nissan-pao": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1989-nissan-s-cargo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1989-nissan-silvia-k-s": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1989-toyota-mr2-sc": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-alfa-romeo-se-048sp": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-honda-19-101-motorsport-crx-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-mercedes-benz-190e-2-5-16-evolution-ii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-mitsubishi-269-attacking-the-clock-racing-minicab-time-attack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-nissan-12-skyline-gt-r-bnr32-gr-a-jtc": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1990-subaru-legacy-rs": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1991-gmc-syclone": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1991-honda-beat": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1991-jaguar-sport-xjr-15": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1991-mazda-55-mazda-787b": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-19T14:37:52.917Z"
+    },
+    "1991-nissan-figaro": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1992-alfa-romeo-155-q4": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1992-ferrari-512-tr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1992-ford-escort-rs-cosworth": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1992-honda-21-hardrace-jdmyard-civic-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1992-toyota-celica-gt-four-rc-st185": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1993-jaguar-xj220s-twr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1993-nissan-32-skyline-wtac-xtreme-gtr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1993-porsche-911-turbo-s-leichtbau": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1994-honda-acty": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1994-honda-prelude-si": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1994-mazda-mx-5-miata": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1994-subaru-vivio-rx-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1994-toyota-celica-gt-four-st205": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1995-bmw-850csi": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1995-ferrari-f50": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1995-mitsubishi-lancer-evolution-iii-gsr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1995-toyota-j-and-j-motorsport-supra-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1995-volkswagen-corrado-vr6": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1996-ferrari-f50-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-bmw-m3": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-lamborghini-diablo-sv": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-lotus-elise-gt1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-maserati-ghibli-cup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-mitsubishi-gto": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-mitsubishi-montero-evolution": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1997-toyota-soarer-2-5-gt-t": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1998-nissan-23-pennzoil-nismo-skyline-gt-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1998-nissan-r390-gt1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1998-toyota-supra-rz": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1998-tvr-cerbera-speed-12": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1999-dodge-viper-gts-acr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "1999-lotus-elise-series-1-sport-190": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2000-nissan-36-dream-project-s15-silvia-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2001-acura-integra-type-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2001-mitsubishi-lancer-evolution-vi-gsr-tm-edition": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2003-aston-martin-db7-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2003-bmw-m5": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2003-ford-f-150-svt-lightning": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2003-honda-s2000": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2003-toyota-celica-sport-specialty-ii": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2004-honda-52-evasive-motorsports-s2000-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2004-honda-civic-type-r": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-20T10:39:38.539Z"
+    },
+    "2004-maserati-mc12": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2004-mitsubishi-lancer-evolution-viii-mr-welcome-pack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2004-subaru-impreza-wrx-sti": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-ford-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-honda-nsx-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-honda-nsx-r-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-mazda-mazdaspeed-mx-5": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-mitsubishi-1-sierra-sierra-enterprises-lancer-evolution-time-attack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-subaru-legacy-b4-2-0-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-toyota-crown-super-deluxe-taxi": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2005-tvr-sagaris": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2006-audi-rs-4": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2006-dodge-ram-srt-10": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2007-alfa-romeo-8c-competizione": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2007-honda-civic-type-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2007-peugeot-207-super-2000": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2008-bmw-z4-m-coup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2008-maserati-mc12-versione-corsa": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2008-mitsubishi-lancer-evolution-x-gsr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2008-renault-m-gane-r26-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2009-bmw-m5": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-jaguar-c-x75": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-lamborghini-murci-lago-lp-670-4-sv": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-nissan-370z": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-noble-m600": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-renault-megane-rs-250": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2010-volkswagen-golf-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2012-lamborghini-gallardo-lp570-4-spyder-performante": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2012-mini-john-cooper-works-gp": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2012-nissan-gt-r-black-edition-r35": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2012-porsche-911-gt3-rs-4-0": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2013-cadillac-xts-limousine": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2013-ferrari-458-speciale": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2013-mercedes-benz-g-65-amg": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2013-mini-x-raid-all4-racing-countryman": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2013-wuling-sunshine-s": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-alfa-romeo-4c": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-bmw-m4-coup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-ferrari-fxx-k": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-18T13:57:53.716Z",
+      "modifiedAt": "2026-07-18T13:57:53.716Z"
+    },
+    "2014-hsv-gen-f-gts": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-hsv-limited-edition-gen-f-gts-maloo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-lamborghini-hurac-n-lp-610-4": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-mclaren-650s-spider": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2014-mercedes-benz-unimog-u5023": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-audi-rs-6-avant": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-bmw-i8": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-chevrolet-camaro-z-28": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-ferrari-488-gtb": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-land-rover-range-rover-sport-svr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2015-radical-rxc-turbo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-ariel-nomad": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-bentley-bentayga": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-bmw-m4-gts": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-cadillac-cts-v-sedan": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-dodge-viper-acr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-jeep-trailcat": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2016-rj-anderson-37-polaris-rzr-pro-2-truck": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-18T13:57:56.504Z",
+      "modifiedAt": "2026-07-18T13:57:56.504Z"
+    },
+    "2017-alfa-romeo-giulia-quadrifoglio": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-aston-martin-db11": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-chevrolet-camaro-zl1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-ferrari-j50-preorder-car": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-19T13:34:50.458Z",
+      "modifiedAt": "2026-07-19T13:34:50.458Z"
+    },
+    "2017-ford-14-rahal-letterman-lanigan-racing-grc-fiesta": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-ford-25-brocky-ultra4-bronco-rtr": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-ford-focus-rs": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-ford-gt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-koenigsegg-agera-rs": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-mazda-mx-5-cup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-saleen-s7-lm": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-toyota-jpn-taxi": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2017-volkswagen-34-volkswagen-andretti-rally-cross-beetle": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-audi-rs-4-avant": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-dodge-challenger-srt-demon": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-ferrari-fxx-k-evo-welcome-pack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-ferrari-portofino": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-honda-civic-type-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-jeep-grand-cherokee-trackhawk": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-lotus-scura-motorsports-exige-wtac": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-mercedes-benz-x-class": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-mini-x-raid-john-cooper-works-buggy": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-porsche-cayenne-turbo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-renault-megane-r-s": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2018-subaru-wrx-sti-arx-supercar": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-aston-martin-valhalla-concept-car": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-bmw-z4-roadster": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-ferrari-488-pista": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-hyundai-veloster-n": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-jimco-240-fastball-racing-spec-trophy-truck": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-lamborghini-urus": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2019-toyota-tacoma-trd-pro": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-bmw-m2-competition-coup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-bmw-m8-competition-coup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-ferrari-roma": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-ferrari-sf90-stradale": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-jeep-jt": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-jimco-179-hammerhead-class-1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-lamborghini-hurac-n-evo": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-land-rover-defender-110-x": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-lotus-evija": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-mercedes-amg-gt-black-series-welcome-pack": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-18T14:04:58.984Z",
+      "modifiedAt": "2026-07-18T14:04:58.984Z"
+    },
+    "2020-toyota-gr-supra": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2020-wuling-sunshine-s-forza-edition": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-19T14:37:57.047Z"
+    },
+    "2021-alfa-romeo-giulia-gtam": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-aston-martin-dbx": {
+      "owned": false,
+      "intro": "",
+      "customName": "",
+      "deleted": true,
+      "ownedAt": "",
+      "modifiedAt": "2026-07-19T14:37:56.195Z"
+    },
+    "2021-audi-rs-7-sportback": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-bentley-continental-gt-convertible": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-bmw-m4-competition-coup": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-bmw-m4-competition-coup-welcome-pack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-dodge-durango-srt-hellcat": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-hyundai-i20-n": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-mclaren-620r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-mclaren-sabre": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-mini-john-cooper-works-gp": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-pagani-huayra-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-polaris-rzr-pro-xp-factory-racing-limited-edition": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-polaris-rzr-pro-xp-ultimate": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-sierra-cars-700r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-toyota-gr-yaris": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2021-volkswagen-golf-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-acura-nsx-type-s": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-aston-martin-valkyrie-amr-pro": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-bmw-ix-xdrive50": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-cadillac-ct5-v-blackwing": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-ferrari-296-gtb": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-ford-focus-st": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-gordon-murray-automotive-t-50": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-honda-e": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-hyundai-n-vision-74": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-lamborghini-hurac-n-tecnica": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-lamborghini-huracan-evo-spyder": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-maserati-mc20": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-subaru-brz": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-subaru-brz-forza-edition": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-20T11:06:57.591Z",
+      "modifiedAt": "2026-07-20T11:06:57.591Z"
+    },
+    "2022-subaru-wrx": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2022-toyota-gr86": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-acura-integra-a-spec": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-ford-f-150-raptor-r-welcome-pack": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-ford-fiesta-st": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-honda-civic-type-r": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-hyundai-ioniq-5-n": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-lotus-emira": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-porsche-911-rallye": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-toyota-camry-trd": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2023-toyota-gr-corolla": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-chevrolet-camaro-zl1": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-ford-mustang-dark-horse": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-koenigsegg-gemera": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-lamborghini-revuelto": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-lamborghini-temerario": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-ram-1500-trx": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2024-toyota-prius-prime-xse-premium": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    },
+    "2025-ferrari-f80": {
+      "owned": true,
+      "intro": "",
+      "customName": "",
+      "deleted": false,
+      "ownedAt": "2026-07-20T11:16:00.368Z",
+      "modifiedAt": "2026-07-20T11:16:00.368Z"
+    },
+    "2025-toyota-land-cruiser": {
+      "owned": true,
+      "ownedAt": "2026-11-01T14:18:06.309Z",
+      "modifiedAt": "2026-11-01T14:18:06.309Z"
+    }
+  }
 }

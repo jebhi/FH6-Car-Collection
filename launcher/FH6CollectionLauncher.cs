@@ -79,7 +79,7 @@ namespace FH6CollectionLauncher
 
     internal static class ReleaseSources
     {
-        public const string CurrentVersion = "1.0.3";
+        public const string CurrentVersion = "1.0.5";
         public const string DefaultGitCodeReleaseUrl = "https://gitcode.com/giterman/FH6-Car-Collection/-/releases";
         public const string DefaultGitHubReleaseUrl = "https://github.com/jebhi/FH6-Car-Collection/releases/latest";
         public const string GitCodeLatestReleaseApiUrl = "https://api.gitcode.com/api/v5/repos/giterman/FH6-Car-Collection/releases/latest";
@@ -300,14 +300,28 @@ namespace FH6CollectionLauncher
             string target = LauncherEnvironment.DistributionExecutablePath;
             if (!File.Exists(source)) throw new FileNotFoundException("找不到已下载的更新文件。", source);
             if (!File.Exists(target)) throw new FileNotFoundException("找不到当前启动器 EXE。", target);
+            if (string.Equals(source, target, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException("更新文件路径与当前启动器相同，已停止替换以避免损坏文件。");
+            }
 
             int processId = Process.GetCurrentProcess().Id;
             string script =
                 "$ErrorActionPreference='Stop';" +
                 "Wait-Process -Id " + processId.ToString(CultureInfo.InvariantCulture) + " -ErrorAction SilentlyContinue;" +
-                "Start-Sleep -Milliseconds 500;" +
-                "Copy-Item -LiteralPath " + QuotePowerShell(source) + " -Destination " + QuotePowerShell(target) + " -Force;" +
-                "Start-Process -FilePath " + QuotePowerShell(target) + ";";
+                "$source=" + QuotePowerShell(source) + ";" +
+                "$target=" + QuotePowerShell(target) + ";" +
+                "$sourceHash=(Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash;" +
+                "$replaced=$false;" +
+                "for($attempt=0;$attempt -lt 20;$attempt++){" +
+                    "try{" +
+                        "Copy-Item -LiteralPath $source -Destination $target -Force;" +
+                        "if((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $sourceHash){$replaced=$true;break}" +
+                    "}catch{}" +
+                    "Start-Sleep -Milliseconds 250;" +
+                "}" +
+                "if(-not $replaced){throw '无法确认更新文件已替换到目标路径。'};" +
+                "Start-Process -FilePath $target -WorkingDirectory (Split-Path -Parent $target);";
             string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
             ProcessStartInfo startInfo = new ProcessStartInfo();
             startInfo.FileName = "powershell.exe";
@@ -2239,7 +2253,7 @@ namespace FH6CollectionLauncher
                     }
 
                     string timestamp = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture);
-                    string payload = "{\"version\":1,\"updatedAt\":\"" + timestamp + "\",\"cars\":{\"self-test-car\":{\"owned\":true,\"customName\":\"同步测试\",\"modifiedAt\":\"" + timestamp + "\"}}}";
+                    string payload = "{\"version\":1,\"updatedAt\":\"" + timestamp + "\",\"cars\":{\"self-test-car\":{\"owned\":true,\"setups\":[{\"id\":\"setup-self-test\",\"label\":\"同步测试\"}],\"modifiedAt\":\"" + timestamp + "\"}}}";
                     byte[] body = Encoding.UTF8.GetBytes(payload);
                     HttpWebRequest putRequest = (HttpWebRequest)WebRequest.Create(
                         string.Format("http://127.0.0.1:{0}/api/collection", server.BoundPort));

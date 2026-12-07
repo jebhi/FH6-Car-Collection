@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>车辆详情</title>
     <link rel="icon" href="images/placeholder-car.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="styles.css?v=20260803e">
+    <link rel="stylesheet" href="styles.css?v=20261116-instant">
   </head>
-  <body>
+  <body class="vehicle-detail-page">
     <div class="app-shell">
       <header class="detail-topbar ui-toolbar">
         <button class="ui-button" id="detailBackBtn" type="button">
@@ -21,14 +21,14 @@
         <button class="ui-button ui-button-primary" id="saveIntroBtn" type="button">保存详情</button>
       </header>
 
-      <section class="status-strip detail-status" aria-live="polite">
+      <section class="status-strip detail-status" aria-live="polite" hidden>
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">正在加载车辆详情...</span>
+        <span id="statusText"></span>
       </section>
 
-      <main class="detail-page">
-        <section class="detail-showcase ui-panel">
-          <div class="detail-image-card">
+      <main class="detail-page detail-wiki">
+        <section class="wiki-hero">
+          <div class="detail-image-card wiki-image">
             <img id="detailImage" src="images/placeholder-car.svg" alt="车辆图片">
             <label class="detail-owned-toggle" id="detailOwnedToggle" aria-label="标记为已收藏">
               <input id="detailOwnedInput" type="checkbox">
@@ -39,49 +39,31 @@
               </span>
             </label>
           </div>
-          <div class="detail-pill-row">
-            <span class="ui-badge ui-badge-muted" id="detailPricePill">-</span>
+          <div class="wiki-radar">
+            <canvas id="performanceRadar" width="420" height="420" aria-label="车辆六维性能雷达图"></canvas>
+            <dl class="sr-only" id="performanceValues"></dl>
           </div>
         </section>
 
-        <section class="detail-info ui-panel">
-          <section class="detail-performance-card ui-panel-soft" aria-labelledby="performanceChartTitle">
-            <div class="detail-section-heading">
-              <h3 id="performanceChartTitle">六维性能</h3>
-              <span>满分 10</span>
-            </div>
-            <div class="performance-radar-wrap">
-              <canvas id="performanceRadar" width="420" height="420" aria-label="车辆六维性能雷达图"></canvas>
-              <dl class="performance-values" id="performanceValues"></dl>
-            </div>
-          </section>
+        <section class="wiki-title">
+          <p id="detailMake">-</p>
+          <h2><span id="detailName">-</span> <span class="wiki-title-year" id="detailYear">-</span></h2>
+        </section>
 
-          <div class="detail-hero">
-            <div class="detail-heading">
-              <span class="ui-kicker" id="detailYear">-</span>
-              <h2 id="detailName">-</h2>
-            </div>
-          </div>
+        <dl class="wiki-table" id="detailList"></dl>
 
-          <div class="detail-highlights" id="detailHighlights"></div>
+        <p class="wiki-note">六维性能图仅供参考，实际表现以游戏内为准。</p>
 
-          <dl class="detail-list" id="detailList"></dl>
-
-          <section class="detail-name-card ui-panel-soft">
-            <div class="detail-section-heading">
-              <h3>车辆名称</h3>
-              <span>可编辑</span>
-            </div>
-            <label class="detail-text-field">
-              <span class="sr-only">车辆名称</span>
-              <input id="carNameInput" type="text" maxlength="100" placeholder="输入车辆名称">
-            </label>
-          </section>
-
+        <details class="wiki-editor">
+          <summary>收藏车辆、调教与备注</summary>
+        <section class="detail-info wiki-extras">
           <section class="detail-setups-card ui-panel-soft">
             <div class="detail-section-heading">
               <h3>收藏车辆与调教</h3>
-              <button class="ui-button detail-setup-add" id="addSetupBtn" type="button">添加车辆</button>
+              <div class="detail-section-actions">
+                <button class="ui-button detail-setup-save" id="saveSetupBtn" type="button">保存标签</button>
+                <button class="ui-button detail-setup-add" id="addSetupBtn" type="button">添加车辆</button>
+              </div>
             </div>
             <p class="detail-setup-hint">同一车型可添加多辆，标签可编辑，例如“车辆一：泥地”。</p>
             <div class="detail-setup-list" id="setupList"></div>
@@ -98,13 +80,14 @@
             </label>
           </section>
         </section>
+        </details>
       </main>
     </div>
 
     <button class="back-to-top" id="backToTopBtn" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
 
     <script src="collection-sync.js"></script>
-    <script src="site.js?v=20260718c"></script>
-    <script src="car-detail.js?v=20260726a"></script>
+    <script src="site.js?v=20261116-update"></script>
+    <script src="car-detail.js?v=20261116-instant"></script>
   </body>
 </html>

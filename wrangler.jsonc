@@ -1,0 +1,40 @@
+{
+  "name": "fh6-car-collection",
+  "main": "dist/server/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "dist/client",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "build": {
+    "command": "npm run build",
+    "watch_dir": [
+      "scripts",
+      "data",
+      "images",
+      "audio",
+      "app.js",
+      "car-detail.html",
+      "car-detail.js",
+      "collection-sync.js",
+      "games.html",
+      "guess.html",
+      "guess.js",
+      "index.html",
+      "make-game.html",
+      "make-game.js",
+      "site.js",
+      "speech.js",
+      "stats.html",
+      "stats.js",
+      "styles.css",
+      "collection.json"
+    ]
+  }
+}

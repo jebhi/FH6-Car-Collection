@@ -1,6 +1,6 @@
 const STATS_CAR_DATABASE_FILE = "./data/cars.json";
 const STATS_COLLECTION_FILE = "./collection.json";
-const STATS_ASSET_VERSION = "20260722c";
+const STATS_ASSET_VERSION = "20261116-update";
 const STATS_LOCAL_COLLECTION_KEY = "fh6carlist.collection";
 
 const els = {};
@@ -141,11 +141,10 @@ function renderTopCars(cars, collection) {
     return;
   }
   els.topCarsList.innerHTML = ranked.map((car, index) => {
-    const customName = String(collection.cars[car.id]?.customName || "").trim();
     return `
       <li>
         <span class="ranking-index">${index + 1}</span>
-        <div><strong>${escapeStatsHtml(customName || car.name)}</strong><small>${escapeStatsHtml(formatStatsMake(car.make))}</small></div>
+        <div><strong>${escapeStatsHtml(car.name)}</strong><small>${escapeStatsHtml(formatStatsMake(car.make))}</small></div>
         <span class="ranking-value">${escapeStatsHtml(formatCredits(car.value))}</span>
       </li>
     `;

@@ -1,15 +1,15 @@
-const fs = require("fs/promises");
-const path = require("path");
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const API_KEY = process.env.TTS_API_KEY;
-const API_BASE = (process.env.TTS_API_BASE || "https://ai.hybgzs.com").replace(/\/+$/g, "");
+const API_BASE = (process.env.TTS_API_BASE || "").replace(/\/+$/g, "");
 const MODEL = process.env.TTS_MODEL || "gemini-3.1-flash-tts-preview";
 const TEXT = process.env.TTS_TEXT || "1968 Abarth 595 esseesse";
 const VOICE = process.env.TTS_VOICE || "Puck";
 const OUTPUT = process.env.TTS_OUTPUT || "audio/tts/1968-abarth-595-esseesse.mp3";
 
-if (!API_KEY) {
-  console.error("Missing TTS_API_KEY environment variable.");
+if (!API_KEY || !API_BASE) {
+  console.error("Missing TTS_API_KEY or TTS_API_BASE environment variable.");
   process.exit(1);
 }
 

@@ -1,22 +1,152 @@
 {
   "source": "https://forza.fandom.com/wiki/Forza_Horizon_6/Cars",
-  "syncedAt": "2026-07-24T12:18:30.869Z",
-  "wikiCars": 627,
-  "databaseCars": 627,
-  "matched": 627,
+  "syncedAt": "2026-11-16T13:09:04.662Z",
+  "wikiCars": 666,
+  "databaseCars": 667,
+  "matched": 666,
   "changed": 50,
-  "addedVehicles": [],
-  "unmatchedReference": [],
+  "addedVehicles": [
+    {
+      "id": "2011-alfa-romeo-giulietta-quadrifoglio-verde",
+      "carName": "2011 Alfa Romeo Giulietta Quadrifoglio Verde"
+    },
+    {
+      "id": "2025-bentley-continental-gt-speed",
+      "carName": "2025 Bentley Continental GT Speed"
+    },
+    {
+      "id": "2025-bmw-m4-cs",
+      "carName": "2025 BMW M4 CS"
+    },
+    {
+      "id": "2025-citroen-ami",
+      "carName": "2025 Citroën Ami"
+    },
+    {
+      "id": "1970-citroen-2cv",
+      "carName": "1970 Citroën 2CV"
+    },
+    {
+      "id": "1972-datsun-240z-5-rallye",
+      "carName": "1972 Datsun 240Z 5 Rallye"
+    },
+    {
+      "id": "2018-deberti-ford-mustang-gt",
+      "carName": "2018 DeBerti Ford Mustang GT"
+    },
+    {
+      "id": "2023-dodge-challenger-srt-demon-170",
+      "carName": "2023 Dodge Challenger SRT Demon 170"
+    },
+    {
+      "id": "1990-eunos-cosmo",
+      "carName": "1990 Eunos Cosmo"
+    },
+    {
+      "id": "2024-ferrari-purosangue",
+      "carName": "2024 Ferrari Purosangue"
+    },
+    {
+      "id": "1987-fiat-panda",
+      "carName": "1987 FIAT Panda"
+    },
+    {
+      "id": "2025-ford-mustang-gtd",
+      "carName": "2025 Ford Mustang GTD"
+    },
+    {
+      "id": "2019-ginetta-g40-junior",
+      "carName": "2019 Ginetta G40 Junior"
+    },
+    {
+      "id": "1966-hillman-imp",
+      "carName": "1966 Hillman Imp"
+    },
+    {
+      "id": "1968-holden-monaro-gts-327",
+      "carName": "1968 Holden Monaro GTS 327"
+    },
+    {
+      "id": "2016-honda-s660-alpha",
+      "carName": "2016 Honda S660 Alpha"
+    },
+    {
+      "id": "2000-honda-prelude-type-sh",
+      "carName": "2000 Honda Prelude Type SH"
+    },
+    {
+      "id": "2015-jaguar-xkr-s-gt",
+      "carName": "2015 Jaguar XKR-S GT"
+    },
+    {
+      "id": "1990-jaguar-xj-s-forza-edition",
+      "carName": "1990 Jaguar XJ-S Forza Edition"
+    },
+    {
+      "id": "1990-jaguar-xj-s",
+      "carName": "1990 Jaguar XJ-S"
+    },
+    {
+      "id": "1973-lamborghini-espada-400-gt",
+      "carName": "1973 Lamborghini Espada 400 GT"
+    },
+    {
+      "id": "2002-lotus-esprit-v8",
+      "carName": "2002 Lotus Esprit V8"
+    },
+    {
+      "id": "2025-mclaren-w1",
+      "carName": "2025 McLaren W1"
+    },
+    {
+      "id": "2024-mercedes-amg-gt-63-4matic",
+      "carName": "2024 Mercedes-AMG GT 63 4MATIC+"
+    },
+    {
+      "id": "1983-nissan-240rs",
+      "carName": "1983 Nissan 240RS"
+    },
+    {
+      "id": "2025-porsche-macan-gts",
+      "carName": "2025 Porsche Macan GTS"
+    },
+    {
+      "id": "1987-porsche-911-carrera-coupe-luftauto-002",
+      "carName": "1987 Porsche 911 Carrera Coupe 'Luftauto 002'"
+    },
+    {
+      "id": "1998-renault-sport-spider",
+      "carName": "1998 Renault Sport Spider"
+    },
+    {
+      "id": "2004-saleen-s7",
+      "carName": "2004 Saleen S7"
+    },
+    {
+      "id": "2006-vauxhall-astra-vxr",
+      "carName": "2006 Vauxhall Astra VXR"
+    },
+    {
+      "id": "2025-volkswagen-electric-buzz",
+      "carName": "2025 Volkswagen Electric Buzz"
+    }
+  ],
+  "unmatchedReference": [
+    {
+      "id": "2001-honda-33-integra-wtac",
+      "carName": "2001 Honda #33 Integra WTAC"
+    }
+  ],
   "unmatchedWiki": [],
   "changes": [
     {
       "id": "2016-abarth-695-biposto",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
       "id": "2021-aston-martin-dbx",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
@@ -31,7 +161,7 @@
     },
     {
       "id": "1969-datsun-2000-roadster",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -46,7 +176,7 @@
     },
     {
       "id": "2022-ferrari-296-gtb",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Series reward (160 points)",
       "after": "Hard to Find"
     },
     {
@@ -56,7 +186,7 @@
     },
     {
       "id": "2020-ferrari-roma",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Winter (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -81,7 +211,7 @@
     },
     {
       "id": "2020-lamborghini-huracan-evo",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Autumn (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -91,7 +221,7 @@
     },
     {
       "id": "2023-lotus-emira",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -106,7 +236,7 @@
     },
     {
       "id": "2004-maserati-mc12",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Summer (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -121,7 +251,7 @@
     },
     {
       "id": "2021-mclaren-sabre",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer",
       "after": "Hard to Find"
     },
     {
@@ -136,7 +266,7 @@
     },
     {
       "id": "2021-mini-john-cooper-works-gp",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Spring",
       "after": "Hard to Find"
     },
     {
@@ -151,7 +281,7 @@
     },
     {
       "id": "1987-nissan-be-1",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Autumn",
       "after": "Hard to Find"
     },
     {
@@ -161,7 +291,7 @@
     },
     {
       "id": "2021-pagani-huayra-r",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 3 Italian Exotics - Spring (40 points)",
       "after": "Hard to Find"
     },
     {
@@ -171,7 +301,7 @@
     },
     {
       "id": "1967-renault-8-gordini",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Winter",
       "after": "Hard to Find"
     },
     {
@@ -211,7 +341,7 @@
     },
     {
       "id": "1989-toyota-mr2-sc",
-      "before": "Seasonal",
+      "before": "Seasonal: Series 1 Welcome to Japan - Summer",
       "after": "Hard to Find"
     },
     {

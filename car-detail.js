@@ -2,7 +2,7 @@ const CAR_DATABASE_FILE = "./data/cars.json";
 const COLLECTION_FILE = "./collection.json";
 const PLACEHOLDER_IMAGE = "./images/placeholder-car.svg";
 const LOCAL_COLLECTION_KEY = "fh6carlist.collection";
-const ASSET_VERSION = "20260726a";
+const ASSET_VERSION = "20261116-update";
 const COLLECTION_SCHEMA_VERSION = 2;
 
 const CAR_TYPE_TRANSLATIONS = {
@@ -55,9 +55,9 @@ const RARITY_TRANSLATIONS = {
   "UNKNOWN": "未知"
 };
 const DRIVETRAIN_TRANSLATIONS = {
-  FWD: "前轮驱动 / FWD",
-  RWD: "后轮驱动 / RWD",
-  AWD: "全轮驱动 / AWD"
+  FWD: "FWD",
+  RWD: "RWD",
+  AWD: "AWD"
 };
 
 const COUNTRY_TRANSLATIONS = {
@@ -85,8 +85,10 @@ const state = {
   embedded: false,
   cloudAvailable: false,
   radarResizeObserver: null,
+  detailRequestId: null,
   seasonalSourceTrigger: null,
-  seasonalTooltipRaf: 0
+  seasonalTooltipRaf: 0,
+  setupLabelsDirty: false
 };
 
 const els = {};
@@ -102,6 +104,10 @@ async function init() {
     const id = params.get("id");
     state.embedded = params.get("embedded") === "1";
     document.body.classList.toggle("is-embedded", state.embedded);
+    if (state.embedded && params.get("shell") === "1" && window.parent !== window) {
+      window.parent.postMessage({ type: "fh6:detail-shell-ready" }, window.location.origin);
+      return;
+    }
     if (!id) throw new Error("缺少车辆 ID。");
 
     const localCollection = loadCollectionFromLocalStorage();
@@ -129,6 +135,26 @@ async function hydrateCollection() {
   if (state.car) renderDetail(els.detailImage.currentSrc || els.detailImage.src);
 }
 
+async function showProvidedDetail(data) {
+  if (!data.car?.id || !data.collection) return;
+  state.detailRequestId = data.requestId;
+  state.car = data.car;
+  state.cars = [data.car];
+  state.collection = normalizeCollection(data.collection);
+  document.querySelector(".wiki-editor").open = false;
+  window.scrollTo(0, 0);
+  renderDetail(data.imageUrl);
+  setStatus("", "ok");
+  try {
+    await els.detailImage.decode();
+  } catch {
+    if (state.detailRequestId !== data.requestId) return;
+    els.detailImage.src = PLACEHOLDER_IMAGE;
+  }
+  if (state.detailRequestId !== data.requestId) return;
+  window.parent.postMessage({ type: "fh6:detail-ready", requestId: data.requestId }, window.location.origin);
+}
+
 function cacheElements() {
   els.statusStrip = document.querySelector(".status-strip");
   els.statusText = document.getElementById("statusText");
@@ -136,18 +162,17 @@ function cacheElements() {
   els.detailImage = document.getElementById("detailImage");
   els.detailYear = document.getElementById("detailYear");
   els.detailName = document.getElementById("detailName");
-  els.detailHighlights = document.getElementById("detailHighlights");
+  els.detailMake = document.getElementById("detailMake");
   els.detailOwnedToggle = document.getElementById("detailOwnedToggle");
   els.detailOwnedInput = document.getElementById("detailOwnedInput");
-  els.detailPricePill = document.getElementById("detailPricePill");
   els.detailList = document.getElementById("detailList");
   els.performanceRadar = document.getElementById("performanceRadar");
   els.performanceValues = document.getElementById("performanceValues");
   els.introInput = document.getElementById("introInput");
-  els.carNameInput = document.getElementById("carNameInput");
   els.introCount = document.getElementById("introCount");
   els.setupList = document.getElementById("setupList");
   els.addSetupBtn = document.getElementById("addSetupBtn");
+  els.saveSetupBtn = document.getElementById("saveSetupBtn");
   els.saveIntroBtn = document.getElementById("saveIntroBtn");
   els.detailBackBtn = document.getElementById("detailBackBtn");
   els.seasonalSourceTooltip = document.createElement("div");
@@ -160,11 +185,16 @@ function cacheElements() {
 }
 
 function bindEvents() {
+  window.addEventListener("message", event => {
+    if (!state.embedded || event.origin !== window.location.origin || event.source !== window.parent) return;
+    if (event.data?.type === "fh6:show-detail") void showProvidedDetail(event.data);
+  });
   els.saveIntroBtn.addEventListener("click", saveIntro);
   els.detailOwnedInput.addEventListener("change", toggleDetailOwned);
   els.introInput.addEventListener("input", updateIntroCount);
   els.addSetupBtn.addEventListener("click", addSetup);
-  els.setupList.addEventListener("change", handleSetupLabelChange);
+  els.saveSetupBtn.addEventListener("click", saveSetupLabels);
+  els.setupList.addEventListener("input", handleSetupLabelInput);
   els.setupList.addEventListener("click", handleSetupListClick);
   els.detailList.addEventListener("pointerover", handleSeasonalSourcePointerOver);
   els.detailList.addEventListener("pointerout", handleSeasonalSourcePointerOut);
@@ -199,51 +229,45 @@ function bindEvents() {
 
 function renderDetail(imageUrl) {
   hideSeasonalSourceTooltip();
+  state.setupLabelsDirty = false;
+  els.saveSetupBtn?.classList.remove("is-dirty");
   const car = state.car;
   const saved = state.collection.cars[car.id] || {};
-  const customName = cleanCsvText(saved.customName);
   const defaultName = getDefaultCarName(car);
-  const displayName = customName || defaultName;
+  const displayName = defaultName;
   document.title = `${displayYear(car.year)} ${formatMakeDisplay(car.make)} ${displayName}`.replace(/\s+/g, " ").trim();
   els.detailTitle.textContent = displayName;
   els.detailImage.src = imageUrl || PLACEHOLDER_IMAGE;
   els.detailImage.alt = `${displayYear(car.year)} ${car.vehicle}`;
   els.detailYear.textContent = displayYear(car.year);
   els.detailName.textContent = displayName;
-  els.carNameInput.value = customName || defaultName;
   els.introInput.value = saved.intro || "";
   updateIntroCount();
   els.detailOwnedInput.checked = saved.owned === true;
   els.detailOwnedToggle.setAttribute("aria-label", saved.owned ? "取消收藏" : "标记为已收藏");
   renderSetupEditor(normalizeCarSetups(saved.setups, saved.owned === true), saved.owned === true);
-  els.detailPricePill.textContent = canBuyInAutoshow(car)
-    ? formatVehiclePrice(car)
-    : `价值 ${formatVehiclePrice(car)}`;
-
-  const highlights = [
-    ["车辆性能分", `${car.group || "-"} ${formatEmpty(car.pi)}`],
-    ["稀有度", translateRarity(car.rarity)],
-    ["驱动方式", translateDrivetrain(car.drivetrain)]
-  ];
-
-  els.detailHighlights.innerHTML = highlights.map(([label, value]) => `
-    <div class="detail-highlight ui-metric">
-      <span>${escapeHtml(label)}</span>
-      <strong>${escapeHtml(value)}</strong>
-    </div>
-  `).join("");
+  els.detailMake.textContent = formatMakeDisplay(car.make);
 
   const rows = [
-    { label: "车厂", value: formatMakeDisplay(car.make) },
-    { label: "国家", value: formatCountry(car.country) },
-    { label: "车型分类", value: translateCarType(car.carType) },
-    { label: getPriceLabel(car), value: formatVehiclePrice(car), valueInfo: !canBuyInAutoshow(car) },
-    { label: "获取途径", html: renderDetailSource(car), wide: true },
-    { label: "收藏状态", value: saved.owned ? "已收藏" : "未收藏" }
+    { label: "制造商", value: formatMakeDisplay(car.make) },
+    { label: "生产年份", value: displayYear(car.year) },
+    { label: "简称", value: `${car.make} ${defaultName}` },
+    { label: "国家/地区", value: formatCountry(car.country) },
+    { label: "初始调校等级", html: `<span class="wiki-pi">${escapeHtml(`${car.group || "-"} ${formatEmpty(car.pi)}`)}</span>` },
+    { label: "车辆类型", value: translateCarType(car.carType) },
+    { label: "传动方式", value: translateDrivetrain(car.drivetrain) },
+    { label: "稀有度", value: translateRarity(car.rarity) },
+    { label: "发动机", value: car.engine || "暂无资料" },
+    { label: "价值", value: formatVehiclePrice(car) },
+    { label: "解锁方式", html: renderDetailSource(car) },
+    { label: "收藏状态", value: saved.owned ? "已收藏" : "未收藏" },
+    { label: "季节赛历史", html: car.seasonalEvents.length
+      ? car.seasonalEvents.map(event => `<p class="wiki-season">${escapeHtml(formatSeasonalEventCompact(event))}</p>`).join("")
+      : "暂无记录" }
   ];
 
   els.detailList.innerHTML = rows.map(row => `
-    <div class="detail-item ui-field${row.wide ? " is-wide" : ""}">
+    <div class="wiki-row">
       <dt>${row.valueInfo ? renderValueLabel() : escapeHtml(row.label)}</dt>
       <dd>${row.html ?? escapeHtml(row.value)}</dd>
     </div>
@@ -254,12 +278,12 @@ function renderDetail(imageUrl) {
 function renderPerformanceRadar(car) {
   if (!els.performanceRadar || !els.performanceValues) return;
   const metrics = [
-    { label: "速度", value: car.speed },
-    { label: "操控", value: car.handling },
-    { label: "加速", value: car.acceleration },
+    { label: "车速", value: car.speed },
     { label: "起步", value: car.launch },
-    { label: "刹车", value: car.braking },
-    { label: "越野", value: car.offroad }
+    { label: "加速", value: car.acceleration },
+    { label: "越野", value: car.offroad },
+    { label: "操控", value: car.handling },
+    { label: "刹车", value: car.braking }
   ];
   els.performanceValues.innerHTML = metrics.map(metric => `
     <div>
@@ -277,7 +301,7 @@ function renderPerformanceRadar(car) {
 }
 
 function drawRadarChart(canvas, metrics) {
-  const cssWidth = Math.max(260, Math.min(440, canvas.clientWidth || 360));
+  const cssWidth = canvas.clientWidth || 200;
   const cssHeight = cssWidth;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = Math.round(cssWidth * dpr);
@@ -288,7 +312,7 @@ function drawRadarChart(canvas, metrics) {
 
   const centerX = cssWidth / 2;
   const centerY = cssHeight / 2;
-  const radius = cssWidth * 0.32;
+  const radius = cssWidth * 0.31;
   const angles = metrics.map((_, index) => -Math.PI / 2 + (index * Math.PI * 2) / metrics.length);
   const pointAt = (angle, distance) => ({
     x: centerX + Math.cos(angle) * distance,
@@ -303,19 +327,20 @@ function drawRadarChart(canvas, metrics) {
     context.closePath();
   };
 
+  // Five rings use the same 0–10 scale as the vehicle ratings.
   context.lineWidth = 1;
-  for (let level = 1; level <= 5; level += 1) {
+  context.strokeStyle = "#c9c9ce";
+  for (let level = 5; level >= 1; level -= 1) {
     drawPolygon(angles.map(angle => pointAt(angle, radius * level / 5)));
-    context.strokeStyle = level === 5 ? "rgba(24, 88, 88, 0.34)" : "rgba(24, 88, 88, 0.14)";
     context.stroke();
   }
-
+  context.lineWidth = 1;
+  context.strokeStyle = "#c9c9ce";
   angles.forEach(angle => {
     const point = pointAt(angle, radius);
     context.beginPath();
     context.moveTo(centerX, centerY);
     context.lineTo(point.x, point.y);
-    context.strokeStyle = "rgba(24, 88, 88, 0.18)";
     context.stroke();
   });
 
@@ -324,29 +349,55 @@ function drawRadarChart(canvas, metrics) {
     return pointAt(angles[index], radius * normalized);
   });
   drawPolygon(dataPoints);
-  context.fillStyle = "rgba(202, 255, 2, 0.24)";
+  context.fillStyle = "rgba(180, 104, 218, 0.32)";
   context.fill();
-  context.lineWidth = 3;
-  context.strokeStyle = "#83a600";
+  context.lineWidth = 2;
+  context.strokeStyle = "#b468da";
   context.stroke();
   dataPoints.forEach(point => {
     context.beginPath();
-    context.arc(point.x, point.y, 4, 0, Math.PI * 2);
-    context.fillStyle = "#185858";
+    context.arc(point.x, point.y, Math.max(1.5, cssWidth * 0.009), 0, Math.PI * 2);
+    context.fillStyle = "#ffffff";
     context.fill();
-    context.lineWidth = 2;
-    context.strokeStyle = "#ffffff";
+    context.lineWidth = 1.5;
+    context.strokeStyle = "#b468da";
     context.stroke();
   });
 
-  context.fillStyle = "#102e2c";
-  context.font = '800 13px system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif';
+  const fontSize = Math.max(9, Math.round(cssWidth * 0.068));
+  const font = weight => `${weight} ${fontSize}px system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif`;
   context.textBaseline = "middle";
   metrics.forEach((metric, index) => {
-    const point = pointAt(angles[index], radius + 30);
-    const cosine = Math.cos(angles[index]);
-    context.textAlign = cosine > 0.25 ? "left" : cosine < -0.25 ? "right" : "center";
-    context.fillText(metric.label, point.x, point.y);
+    const angle = angles[index];
+    const cosine = Math.cos(angle);
+    const value = Number.isFinite(metric.value) ? metric.value.toFixed(1) : "-";
+    const point = pointAt(angle, radius + fontSize * 0.9);
+    if (Math.abs(cosine) < 0.25) {
+      // Top and bottom axes: label and value on one line.
+      const gap = fontSize * 0.3;
+      context.font = font(500);
+      const labelWidth = context.measureText(metric.label).width;
+      context.font = font(600);
+      const valueWidth = context.measureText(value).width;
+      let x = point.x - (labelWidth + gap + valueWidth) / 2;
+      context.textAlign = "left";
+      context.font = font(500);
+      context.fillStyle = "#929298";
+      context.fillText(metric.label, x, point.y);
+      x += labelWidth + gap;
+      context.font = font(600);
+      context.fillStyle = "#b468da";
+      context.fillText(value, x, point.y);
+      return;
+    }
+    // Side axes: label above value.
+    context.textAlign = cosine > 0 ? "left" : "right";
+    context.font = font(500);
+    context.fillStyle = "#929298";
+    context.fillText(metric.label, point.x, point.y - fontSize * 0.55);
+    context.font = font(600);
+    context.fillStyle = "#b468da";
+    context.fillText(value, point.x, point.y + fontSize * 0.6);
   });
 }
 
@@ -355,11 +406,11 @@ function renderDetailSource(car) {
     .filter(item => item.value !== "Seasonal")
     .map(item => item.label)
     .filter(Boolean);
-  const text = standardSources.length ? standardSources.map(escapeHtml).join("、") : "";
+  const text = standardSources.map(source => `<p class="wiki-source">${escapeHtml(source)}</p>`).join("");
   const seasonalSource = car.seasonalEvents?.length
     ? `<span class="seasonal-source-inline">季节赛<span class="seasonal-source-info" tabindex="0" data-seasonal-source="${escapeHtml(car.id)}" aria-label="查看季节赛详情" aria-describedby="seasonalSourceTooltip">!</span></span>`
     : "";
-  return [text, seasonalSource].filter(Boolean).join(text && seasonalSource ? "、" : "") || "-";
+  return text + (seasonalSource ? `<p class="wiki-source">${seasonalSource}</p>` : "") || "-";
 }
 
 function formatSeasonalEventCompact(event) {
@@ -517,13 +568,16 @@ function addSetup() {
   });
 }
 
-function handleSetupLabelChange(event) {
+function handleSetupLabelInput(event) {
   const input = event.target.closest("[data-setup-label]");
   if (!input || !state.car) return;
-  const row = input.closest("[data-setup-id]");
-  const rows = [...els.setupList.querySelectorAll("[data-setup-id]")];
-  const index = Math.max(0, rows.indexOf(row));
-  input.value = cleanCsvText(input.value) || getDefaultSetupLabel(index);
+  state.setupLabelsDirty = true;
+  els.saveSetupBtn.classList.add("is-dirty");
+  setStatus("调教标签已修改，请点击“保存标签”。", "warn");
+}
+
+function saveSetupLabels() {
+  if (!state.car) return;
   const current = state.collection.cars[state.car.id] || {};
   saveSetupChanges(readSetupInputs(), current.owned === true, "调教标签已保存。");
 }
@@ -566,7 +620,7 @@ function saveSetupChanges(setups, owned, message) {
     createdAt: setup.createdAt || modifiedAt,
     modifiedAt
   }));
-  const hasOtherDetails = Boolean(current.intro || current.customName || current.nickname);
+  const hasOtherDetails = Boolean(current.intro);
 
   if (owned || normalized.length || hasOtherDetails) {
     state.collection.cars[state.car.id] = {
@@ -584,6 +638,7 @@ function saveSetupChanges(setups, owned, message) {
   }
 
   state.collection.updatedAt = modifiedAt;
+  state.setupLabelsDirty = false;
   saveCollectionToLocalStorage();
   renderDetail(els.detailImage.currentSrc || els.detailImage.src);
   setStatus(state.cloudAvailable ? `${message} 正在同步其他设备。` : message, "ok");
@@ -604,16 +659,12 @@ function saveIntro() {
   if (!state.car) return;
   const current = state.collection.cars[state.car.id] || {};
   const intro = els.introInput.value.trim();
-  const editedName = els.carNameInput.value.trim();
-  const customName = editedName && editedName !== getDefaultCarName(state.car) ? editedName : "";
   const setups = normalizeCarSetups(readSetupInputs(), current.owned === true);
   const modifiedAt = new Date().toISOString();
-  if (intro || customName || current.owned || setups.length) {
-    state.collection.cars[state.car.id] = { ...current, intro, customName, setups, deleted: false, modifiedAt };
+  if (intro || current.owned || setups.length) {
+    state.collection.cars[state.car.id] = { ...current, intro, setups, deleted: false, modifiedAt };
     if (!state.collection.cars[state.car.id].owned) delete state.collection.cars[state.car.id].owned;
     if (!intro) delete state.collection.cars[state.car.id].intro;
-    if (!customName) delete state.collection.cars[state.car.id].customName;
-    delete state.collection.cars[state.car.id].nickname;
   } else {
     state.collection.cars[state.car.id] = { owned: false, deleted: true, modifiedAt };
   }
@@ -648,7 +699,7 @@ function toggleDetailOwned() {
     };
   } else {
     const setups = normalizeCarSetups(current.setups, false);
-    state.collection.cars[state.car.id] = current.intro || current.customName || current.nickname || setups.length
+    state.collection.cars[state.car.id] = current.intro || setups.length
       ? { ...current, owned: false, setups, deleted: false, modifiedAt }
       : { owned: false, deleted: true, modifiedAt };
   }
@@ -789,13 +840,11 @@ function createCollectionValue() {
   const cars = {};
   for (const [id, current] of Object.entries(state.collection.cars)) {
     const intro = cleanCsvText(current.intro);
-    const customName = cleanCsvText(current.customName || current.nickname);
     const setups = normalizeCarSetups(current.setups, current.owned === true);
-    if (current.owned === true || intro || customName || setups.length || current.deleted === true) {
+    if (current.owned === true || intro || setups.length || current.deleted === true) {
       cars[id] = {};
       if (current.owned === true) cars[id].owned = true;
       if (intro) cars[id].intro = intro;
-      if (customName) cars[id].customName = customName;
       if (setups.length) cars[id].setups = setups;
       if (current.deleted === true) cars[id].deleted = true;
       if (current.ownedAt) cars[id].ownedAt = current.ownedAt;
@@ -821,9 +870,6 @@ function normalizeCollection(value) {
         collection.cars[id] = {
           owned: car.owned === true,
           intro: typeof car.intro === "string" ? car.intro : "",
-          customName: typeof car.customName === "string"
-            ? car.customName
-            : (typeof car.nickname === "string" ? car.nickname : ""),
           deleted: car.deleted === true,
           ownedAt: typeof car.ownedAt === "string" ? car.ownedAt : "",
           modifiedAt: typeof car.modifiedAt === "string" ? car.modifiedAt : "",
@@ -1214,6 +1260,7 @@ function canBuyInAutoshow(car) {
 }
 
 function setStatus(message, tone = "warn") {
+  els.statusStrip.hidden = tone === "ok" || !message;
   els.statusText.textContent = message;
   els.statusStrip.classList.toggle("is-ok", tone === "ok");
   els.statusStrip.classList.toggle("is-error", tone === "error");

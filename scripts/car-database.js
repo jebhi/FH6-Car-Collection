@@ -37,3 +37,19 @@ export function validateCars(cars) {
 export function getCarIndex(database) {
   return new Map(database.cars.map(car => [car.catalogId, car]));
 }
+
+export function formatEngineLabel({ engine, aspiration, displacement }) {
+  if (engine === "E0") return "电动机";
+  if (!engine) return "";
+  const layouts = { I: "直列", F: "水平对置", V: "V型", W: "W型" };
+  const cylinders = engine.match(/^([IFVW])(\d+)$/);
+  const layout = cylinders
+    ? `${layouts[cylinders[1]]}${cylinders[2]}缸`
+    : /^Rotary/i.test(engine) ? "转子" : engine;
+  const aspirations = {
+    NA: "自然吸气", T: "涡轮增压", TT: "双涡轮增压",
+    PDSC: "机械增压", CSC: "机械增压", TSC: "涡轮及机械增压"
+  };
+  const liters = displacement > 0 ? `${(displacement / 1000).toFixed(1)}L` : "";
+  return [liters, layout, aspirations[aspiration]].filter(Boolean).join(" ");
+}

@@ -1,4 +1,4 @@
-import { cp, mkdir, writeFile } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,10 +28,10 @@ const files = [
 const directories = ["images", "audio"];
 const dataFiles = ["cars.json", "image-sources.json", "wiki-source-audit.json"];
 
+await rm(dist, { recursive: true, force: true });
 await mkdir(path.join(dist, "server"), { recursive: true });
 await mkdir(client, { recursive: true });
 await mkdir(path.join(client, "data"), { recursive: true });
-await mkdir(path.join(dist, ".openai"), { recursive: true });
 
 await Promise.all(files.map(file => cp(path.join(root, file), path.join(client, file))));
 await Promise.all(dataFiles.map(file => (
@@ -40,12 +40,10 @@ await Promise.all(dataFiles.map(file => (
 await Promise.all(directories.map(directory => (
   cp(path.join(root, directory), path.join(client, directory), { recursive: true })
 )));
-await cp(
-  path.join(root, ".openai", "hosting.json"),
-  path.join(dist, ".openai", "hosting.json")
-);
 
-const worker = `const EMPTY_COLLECTION = { version: 1, updatedAt: null, cars: {} };
+const worker = `import defaultCollection from "../client/collection.json";
+
+const EMPTY_COLLECTION = { version: 1, updatedAt: null, cars: {} };
 const CREATE_COLLECTION_TABLE = "CREATE TABLE IF NOT EXISTS collection_state (id TEXT PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL)";
 
 function json(value, status = 200) {
@@ -97,7 +95,7 @@ async function readCollection(db) {
   const row = await db.prepare("SELECT payload FROM collection_state WHERE id = ?")
     .bind("primary")
     .first();
-  if (!row?.payload) return EMPTY_COLLECTION;
+  if (!row?.payload) return defaultCollection;
   try {
     return JSON.parse(row.payload);
   } catch {
